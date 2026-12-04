@@ -186,7 +186,7 @@ let mode='loading',readonly=false,me='',isOwner=false,isAdmin=false,myRole='staf
 
 /* ---------- storage (Firebase) ---------- */
 const ADMINS=['admin@yaisom.app'];      // Admin: ทำได้ทุกอย่าง + แก้ไขแพ็กเกจ + กำหนดระดับผู้ใช้
-const OWNERS=['0956297887@yaisom.app']; // เจ้าของร้าน (ตั้งไว้ในระบบ) — ตั้งเพิ่มได้ในหน้า ผู้ใช้งาน
+const OWNERS=['owners@yaisom.app']; // เจ้าของร้าน (ตั้งไว้ในระบบ) — ตั้งเพิ่มได้ในหน้า ผู้ใช้งาน
 const ROLE_T={admin:'Admin',owner:'เจ้าของร้าน',staff:'พนักงาน'};
 function roleOf(e){if(ADMINS.includes(e))return'admin';if(OWNERS.includes(e))return'owner';return staff[e]&&staff[e].role==='owner'?'owner':'staff'}
 function setRole(){myRole=roleOf(me);isAdmin=myRole==='admin';isOwner=isAdmin||myRole==='owner';const nm=$('#navMoney');if(nm)nm.hidden=!isOwner;
