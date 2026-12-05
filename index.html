@@ -79,6 +79,11 @@ input[type=date]{height:44px;line-height:normal}
 .cdet{grid-column:1/-1;margin:0;border:1.5px solid var(--blue)}
 .inform:has(.inw){grid-template-columns:minmax(0,1fr) auto}
 .inw{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.brow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:12px}
+.brow button{min-width:0;padding:8px 4px;font-size:14px;line-height:1.2;min-height:48px;white-space:normal}
+.rsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rsum>div{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;display:grid}.rsum span{font-size:13px;color:var(--mute)}.rsum b{font-size:18px}
+#updLock{position:fixed;inset:0;z-index:200;background:rgba(5,10,25,.75);display:grid;place-items:center;padding:20px}
+.ulk{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;max-width:340px;width:100%;text-align:center}.ulk h2{margin:0 0 8px;font-size:22px}.ulk p{margin:4px 0}.ulk button{width:100%;margin-top:14px;min-height:50px}
 #updBar{position:fixed;left:0;right:0;bottom:0;z-index:40;border:0;border-radius:0;min-height:52px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--blue);color:#fff;font-weight:700;font-size:16px}
 #banner:not(:empty){background:color-mix(in srgb,var(--amber) 18%,var(--card));color:var(--ink);padding:10px max(4vw,14px);font-size:14px;border-bottom:1px solid var(--line)}
 main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 60px}
@@ -154,7 +159,7 @@ input[type=date]{min-width:0}
 <header class="top">
  <div class="row">
   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="3" width="40" height="42" rx="7" fill="#fff"/><rect x="9" y="8" width="8" height="4" rx="2" fill="#0b4fa8"/><circle cx="38" cy="10" r="2" fill="#ffd400"/><circle cx="24" cy="28" r="12" fill="#0b4fa8"/><circle cx="24" cy="28" r="8.5" fill="#6fb4ff"/><path d="M15.5 29c3-2.5 5.5 2.5 8.5 0s5.5 2.5 8.5 0v3a8.5 8.5 0 0 1-17 0z" fill="#fff" opacity=".85"/></svg>
-  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.5.2</div></div>
+  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.5.3</div></div>
   <div id="who" style="margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px"></div>
  </div>
  <nav id="nav">
@@ -234,19 +239,20 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const $=s=>document.querySelector(s);
 
 /* ---------- auto update: ทุกครั้งที่อัปไฟล์ใหม่ขึ้น GitHub ให้เพิ่มเลข APP_VER ---------- */
-const APP_VER='1.5.2';
+const APP_VER='1.5.3';
 (()=>{const sub=document.getElementById('shopSub');if(sub)sub.textContent='ระบบแพ็กเกจและบิลร้านซักรีด · Ver.'+APP_VER;
  if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
  const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
  const t0=Date.now();let last=0;
  const go=v=>{try{sessionStorage.setItem('updTried',v)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)};
- const bar=v=>{if(document.getElementById('updBar'))return;const b=document.createElement('button');b.id='updBar';b.textContent='มีเวอร์ชันใหม่ Ver.'+v+' — แตะเพื่ออัปเดต';b.onclick=()=>go(v);document.body.append(b)};
- async function check(){if(Date.now()-last<60000||!navigator.onLine)return;last=Date.now();
+ const lock=v=>{if(document.getElementById('updLock'))return;const d=document.createElement('div');d.id='updLock';d.innerHTML=`<div class="ulk"><h2>มีเวอร์ชันใหม่</h2><p>Ver.${APP_VER} → <b>Ver.${v}</b></p><p class="small mute">กรุณาอัปเดตก่อนเข้าสู่ระบบ</p><button class="pri" type="button">อัปเดตเลย</button></div>`;d.querySelector('button').onclick=()=>go(v);document.body.append(d)};
+ const bar=v=>{const lg=document.getElementById('login');if(lg&&lg.classList.contains('on'))return lock(v);if(document.getElementById('updBar'))return;const b=document.createElement('button');b.id='updBar';b.textContent='มีเวอร์ชันใหม่ Ver.'+v+' — แตะเพื่ออัปเดต';b.onclick=()=>go(v);document.body.append(b)};
+ async function check(force){if((!force&&Date.now()-last<60000)||!navigator.onLine)return;last=Date.now();
   try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;
    const m=(await r.text()).match(/const APP_VER='([\d.]+)'/);if(!m||!newer(m[1],APP_VER))return;
    let tried='';try{tried=sessionStorage.getItem('updTried')||''}catch(e){}
    if(Date.now()-t0<8000&&tried!==m[1])go(m[1]);else bar(m[1])}catch(e){}}
- setTimeout(check,300);
+ window.updCheck=check;setTimeout(check,300);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
  addEventListener('pageshow',e=>{if(e.persisted)check()});
  setInterval(check,30*60000);
@@ -303,7 +309,7 @@ function loginBox(msg){$('#login').classList.add('on');$('#who').innerHTML='';
  $('#lbox').innerHTML=`<form id="lf"><h2 style="font-size:22px;margin-bottom:4px">เข้าสู่ระบบ</h2><p class="small mute" style="margin:0 0 14px">${esc(S.settings.shop.name)}</p>
  <label class="f"><span>เบอร์โทร / ชื่อผู้ใช้</span><input id="lu" autocomplete="username" placeholder="เช่น 0812345678 หรือ Admin"></label>
  <label class="f"><span>รหัสผ่าน</span><input id="lp" type="password" autocomplete="current-password"></label>
- <div id="lerr" class="small" style="color:var(--red);min-height:1.5em">${esc(msg||'')}</div><button class="pri" style="width:100%">เข้าสู่ระบบ</button><p class="small mute" style="text-align:center;margin:12px 0 0">Ver.${APP_VER}</p></form>`}
+ <div id="lerr" class="small" style="color:var(--red);min-height:1.5em">${esc(msg||'')}</div><button class="pri" style="width:100%">เข้าสู่ระบบ</button><p class="small mute" style="text-align:center;margin:12px 0 0">Ver.${APP_VER}</p></form>`;if(window.updCheck)updCheck(true)}
 function deniedBox(){$('#login').classList.add('on');$('#lbox').innerHTML=`<h2 style="font-size:22px">บัญชีนี้ยังไม่ได้รับอนุญาต</h2><p>คุณล็อกอินเป็น <b>${esc(showId(me))}</b> แต่ยังไม่อยู่ในรายชื่อผู้ใช้งานของร้าน ให้เจ้าของร้านเพิ่มชื่อในหน้า "ตั้งค่า → ผู้ใช้งาน"</p><button class="pri" data-act="logout" style="width:100%">ออกจากระบบ</button>`}
 function stopSubs(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];if(expUnsub){try{expUnsub()}catch(e){}expUnsub=null}}
 function startSubs(){
@@ -657,25 +663,27 @@ function vMoney(){
  const defD=today().slice(0,7)===monSel?today():monSel+'-01';
  return `<div class="lrow" style="border:0;padding-top:0;margin-bottom:6px"><h2 class="grow" style="margin:0;font-size:24px">รายได้ประจำเดือน</h2><div class="mnav"><button data-act="mon" data-d="-1" aria-label="เดือนก่อน">‹</button><b>${monTh(monSel)}</b><button data-act="mon" data-d="1" aria-label="เดือนถัดไป">›</button></div></div>
  <div class="g3" style="margin-bottom:20px"><div class="kpi"><b>${money(ti)}</b><span>รายรับ (ชำระแล้ว, บาท)</span></div><div class="kpi"><b>${money(te)}</b><span>รายจ่าย (บาท)</span></div><div class="kpi"><b class="${pr>=0?'pos':'neg'}">${pr<0?'−':''}${money(Math.abs(pr))}</b><span>${pr>=0?'กำไร':'ขาดทุน'} (บาท)</span></div></div>
- <div class="card" style="margin-bottom:20px"><h2>สรุป 6 เดือน</h2><div class="legend"><span><i style="background:var(--blue)"></i>รายรับ</span><span><i style="background:var(--exp)"></i>รายจ่าย</span><span><i style="background:var(--green)"></i>กำไร</span></div><div class="fig"><svg id="chart"></svg></div></div>
+ <div class="card" style="margin-bottom:20px"><h2>สรุป ${chartN} เดือน</h2><div class="seg" style="max-width:360px;margin:0 0 12px">${[3,6,12].map(n=>`<button data-act="chn" data-n="${n}" class="${chartN===n?'on':''}" style="flex:1">${n} เดือน</button>`).join('')}</div>
+ ${(()=>{const ms=[...Array(chartN)].map((_,i)=>monAdd(monSel,i-chartN+1)),I=ms.reduce((t,m)=>t+sumA(incomeItems(m),'a'),0),E=ms.reduce((t,m)=>t+sumA(expItems(m),'amount'),0);return `<div class="rsum"><div><span>รายรับรวม</span><b style="color:var(--blue)">${money(I)}</b></div><div><span>รายจ่ายรวม</span><b style="color:var(--exp)">${money(E)}</b></div><div><span>${I-E>=0?'กำไรรวม':'ขาดทุนรวม'}</span><b style="color:${I-E>=0?'var(--green)':'var(--red)'}">${money(Math.abs(I-E))}</b></div></div><p class="small mute" style="margin:4px 0 8px">${monShort(ms[0])} – ${monShort(ms[ms.length-1])} (บาท)</p>`})()}
+ <div class="legend"><span><i style="background:var(--blue)"></i>รายรับ</span><span><i style="background:var(--exp)"></i>รายจ่าย</span><span><i style="background:var(--green)"></i>กำไร</span></div><div class="fig"><svg id="chart"></svg></div></div>
  <div class="g2"><div class="card"><h2>รายรับ (${inc.length} รายการ)</h2>${inc.map(r=>`<div class="lrow"><span class="date">${thS(r.d)}</span><span class="grow">${esc(r.x)}</span><b>${money(r.a)} ฿</b></div>`).join('')||'<div class="empty">ยังไม่มีรายรับที่ชำระแล้วในเดือนนี้</div>'}
  <p class="small mute">นับจากแพ็กเกจที่กด "ชำระแล้ว" และบิลรายชิ้นที่ชำระแล้ว ตามวันที่รับเงิน</p></div>
  <div class="card"><h2>รายจ่าย</h2><div id="expForm" class="sp" style="margin-top:0"><div class="two"><label class="f"><span>วันที่</span><input type="date" id="exDate" value="${defD}"></label><label class="f"><span>จำนวนเงิน (บาท)</span><input id="exAmt" inputmode="decimal" placeholder="0"></label></div>
  <label class="f"><span>รายการ</span><input id="exLabel" placeholder="เช่น ค่าน้ำยาซักผ้า, ค่าไฟ, ค่าแรง"></label><button class="pri" data-act="addexp">+ เพิ่มค่าใช้จ่าย</button></div>
  ${ex.map(e=>`<div class="lrow"><span class="date">${thS(e.date)}</span><span class="grow">${esc(e.label)}${e.u?` <span class="mute small">· ${esc(e.u)}</span>`:''}</span><b>${money(e.amount)} ฿</b><button class="dan" data-act="delexp" data-id="${esc(e.id)}">ลบ</button></div>`).join('')||'<div class="empty">ยังไม่มีค่าใช้จ่ายในเดือนนี้</div>'}</div></div>`;
 }
-let chartRO=null;
+let chartRO=null,chartN=6;
 function drawChart(){const svg=$('#chart');if(!svg)return;
- const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const ms=[...Array(6)].map((_,i)=>monAdd(monSel,i-5));
+ const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const N=chartN,ms=[...Array(N)].map((_,i)=>monAdd(monSel,i-N+1));
   const d=ms.map(m=>{const i=sumA(incomeItems(m),'a'),e=sumA(expItems(m),'amount');return{m,i,e,p:i-e}});
   const mx=Math.max(1,...d.map(x=>Math.max(x.i,x.e)));const step=Math.pow(10,Math.floor(Math.log10(mx)));const top=Math.ceil(mx/step)*step;
-  const L=W<520?38:56,R=10,T=18,B=40,ph=H-T-B,pw=W-L-R,gw=pw/6,bw=Math.min(28,gw*0.3),small=W<520;
+  const L=W<520?38:56,R=10,T=18,B=40,ph=H-T-B,pw=W-L-R,gw=pw/N,bw=Math.min(28,gw*0.3),small=W<520||N>6,tiny=W<520&&N>6;
   const y=v=>T+ph-(v/top)*ph;let g='';
   for(let k=0;k<=4;k++){const v=top*k/4,yy=y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v>=1000?(v/1000).toLocaleString('th-TH',{maximumFractionDigits:1})+'k':v}</text>`}
   d.forEach((x,k)=>{const cx=L+gw*k+gw/2,sel=x.m===monSel;
    g+=`<rect x="${cx-bw-2}" y="${y(x.i)}" width="${bw}" height="${T+ph-y(x.i)}" rx="3" fill="var(--blue)"/><rect x="${cx+2}" y="${y(x.e)}" width="${bw}" height="${T+ph-y(x.e)}" rx="3" fill="var(--exp)"/>`;
    if(!small&&x.i)g+=`<text x="${cx-bw/2-2}" y="${y(x.i)-5}" text-anchor="middle" font-size="10" fill="var(--mute)">${money(x.i)}</text>`;
-   g+=`<text x="${cx}" y="${H-B+18}" text-anchor="middle" font-size="12" font-weight="${sel?700:400}" fill="var(--ink)">${monShort(x.m)}</text><text x="${cx}" y="${H-B+34}" text-anchor="middle" font-size="11" fill="${x.p>=0?'var(--green)':'var(--red)'}">${x.i||x.e?(x.p<0?'−':'+')+money(Math.abs(x.p)):''}</text>`});
+   const ml=monShort(x.m);g+=`<text x="${cx}" y="${H-B+18}" text-anchor="middle" font-size="${tiny?9:12}" font-weight="${sel?700:400}" fill="var(--ink)">${tiny?ml.replace(/\s*\d+$/,''):ml}</text>`;if(!tiny)g+=`<text x="${cx}" y="${H-B+34}" text-anchor="middle" font-size="11" fill="${x.p>=0?'var(--green)':'var(--red)'}">${x.i||x.e?(x.p<0?'−':'+')+money(Math.abs(x.p)):''}</text>`});
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g};
  if(chartRO)chartRO.disconnect();chartRO=new ResizeObserver(draw);chartRO.observe(svg);draw()}
 function openEditSub(cid,sid){const subs=subsOf(cid).reverse();const s=S.subs[sid]||shownSub(cid)||subs[0];if(!s)return;const u=usedOf(s),bu=billUsed(s);
@@ -704,7 +712,7 @@ function openCustForm(){modal(`<h2 style="font-size:22px;margin-bottom:12px">เ
  <div class="acts"><button data-act="close">ยกเลิก</button><button class="pri" data-act="custaddsave">เพิ่มลูกค้า</button></div>`);setTimeout(()=>{const i=$('#ncName');if(i)i.focus()},50)}
 function openBill(id){const b=S.bills[id];if(!b)return;
  const latest=b.type==='walk'||!billsOf(b.customerId).some(x=>x.type==='pkg'&&num(x.createdAt)>num(b.createdAt));
- modal(receipt(b)+`<p class="small mute" style="margin:10px 0 0">ส่งให้ลูกค้า: กด "บันทึกรูป" เก็บรูปบิลลงเครื่อง หรือกด "คัดลอกข้อความ" แล้ววางใน LINE</p><div class="acts">${latest?`<button class="dan" data-act="delbill" data-id="${esc(b.id)}">ลบบิล</button>`:''}${b.type==='walk'?`<button data-act="billpaid" data-id="${esc(b.id)}" class="${b.paid?'':'dan'}">${b.paid?'ยกเลิกชำระ':'รับชำระแล้ว'}</button>`:''}<button data-act="copy" data-id="${esc(b.id)}">คัดลอกข้อความ</button><button data-act="saveimg" data-id="${esc(b.id)}">บันทึกรูป</button><button data-act="done" data-id="${esc(b.id)}">${b.status==='done'?'กลับเป็นรอส่งคืน':'ส่งคืนแล้ว'}</button><button class="pri" data-act="close">ปิด</button></div>`)}
+ modal(receipt(b)+`<p class="small mute" style="margin:10px 0 0">ส่งให้ลูกค้า: กด "บันทึกรูป" เก็บรูปบิลลงเครื่อง แล้วส่งใน LINE</p><div class="brow">${latest?`<button class="dan" data-act="delbill" data-id="${esc(b.id)}">ลบบิล</button>`:''}${b.type==='walk'?`<button data-act="billpaid" data-id="${esc(b.id)}" class="${b.paid?'':'dan'}">${b.paid?'ยกเลิกชำระ':'ชำระแล้ว'}</button>`:''}<button data-act="saveimg" data-id="${esc(b.id)}">บันทึกรูป</button><button data-act="done" data-id="${esc(b.id)}">${b.status==='done'?'ยกเลิกส่งคืน':'ส่งคืนแล้ว'}</button><button class="pri" data-act="close">ปิด</button></div>`)}
 
 let h2cP=null;const loadH2C=()=>h2cP||(h2cP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=()=>res(window.html2canvas);sc.onerror=()=>{h2cP=null;rej(new Error('load'))};document.head.appendChild(sc)}));
 async function saveBillImg(id){const b=S.bills[id];if(!b)return;toast('กำลังสร้างรูปบิล…');
@@ -749,6 +757,7 @@ document.addEventListener('click',async e=>{
   F=newF();render();openBill(r.bill.id);toast('บันทึกบิลแล้ว');return}
  if(act==='bill')return openBill(id);
  if(act==='done'){if(!guard())return;const b=S.bills[id];if(!b)return;await put('bills',{...b,status:b.status==='done'?'in':'done'});log('ret',`บิล ${String(b.no).padStart(5,'0')} · ${b.custName} · ${b.status==='done'?'เปลี่ยนกลับเป็นรอส่งคืน':'ส่งคืนผ้าแล้ว'}`);if($('#ov').classList.contains('on'))openBill(id);toast(b.status==='done'?'กลับเป็นรอส่งคืน':'ส่งคืนแล้ว');return}
+ if(act==='chn'){chartN=num(a.dataset.n)||6;render();return}
  if(act==='copy'){try{await navigator.clipboard.writeText(billText(S.bills[id]));toast('คัดลอกแล้ว วางใน LINE ได้เลย')}catch(err){toast('คัดลอกไม่ได้ ให้แคปหน้าจอแทน')}return}
  if(act==='delbill'){if(!guard())return;const b=S.bills[id];if(!b)return;const later=b.type==='pkg'&&billsOf(b.customerId).some(x=>x.type==='pkg'&&num(x.createdAt)>num(b.createdAt));
   if(!await ask(`ลบบิลเลขที่ ${String(b.no).padStart(5,'0')} ของ ${b.custName}?`,'ลบบิล',[b.type==='pkg'?`ชิ้นที่ใช้ ${b.pieces} ชิ้นจะคืนกลับเข้าแพ็กเกจ`:`ยอด ${money(b.walk.total)} บาท`,...(later?['ลูกค้ารายนี้มีบิลใหม่กว่านี้ ยอดสะสมที่พิมพ์ในบิลใหม่จะไม่เปลี่ยนตาม (ยอดคงเหลือจริงในระบบถูกต้อง)']:[]),'ลบแล้วกู้คืนไม่ได้']))return;close();
