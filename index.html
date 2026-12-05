@@ -95,14 +95,30 @@ table.t{width:100%;border-collapse:collapse}.t th{font-size:13px;color:var(--mut
 .pos{color:var(--green)}.neg{color:var(--red)}
 .need{border:1.5px solid var(--red);border-radius:12px;padding:10px 12px;margin:8px 0;background:color-mix(in srgb,var(--red) 7%,var(--card))}
 .need b.r{color:var(--red)}
-.inform{display:grid;grid-template-columns:auto minmax(0,1fr) 150px auto;gap:8px;align-items:end;margin-bottom:6px}
-@media(max-width:700px){.inform{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.inform{display:grid;grid-template-columns:minmax(0,1fr) 150px auto;gap:8px;align-items:end;margin-bottom:6px}
+@media(max-width:700px){.inform{grid-template-columns:minmax(0,1fr) 86px auto;gap:6px}.inform .dtw>i{padding:0 8px}.inform>button{padding:8px 10px}}
+.irow{flex-wrap:nowrap;gap:8px}
+.irow .date{min-width:0;font-size:14px}
+.irow .grow{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.irow .grow>b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.irow .chip{font-size:11px;padding:1px 8px}
+.irow .acts{flex-wrap:nowrap;gap:6px;margin:0}
+.irow .acts button{min-height:38px;padding:6px 10px;font-size:14px}
+.two .stp{gap:4px}
+.two .stp input{flex:1 1 0;width:auto;min-width:0;padding-inline:4px}
+.two .stp button{width:40px}
+@media(max-width:480px){.two{gap:8px}}
+input[type=date]{min-width:0}
+.dtw{position:relative;display:block;min-width:0}
+.dtw>input[type=date]{color:transparent;-webkit-text-fill-color:transparent;-webkit-appearance:none;appearance:none;display:block;width:100%}
+.dtw>i{position:absolute;inset:0;display:flex;align-items:center;padding:0 11px;pointer-events:none;font-style:normal;white-space:nowrap;overflow:hidden;color:var(--ink)}
+.dtw>input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;opacity:0;cursor:pointer}
 .noteRed{color:var(--red);font-weight:600}
 </style>
 <header class="top">
  <div class="row">
   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="3" width="40" height="42" rx="7" fill="#fff"/><rect x="9" y="8" width="8" height="4" rx="2" fill="#0b4fa8"/><circle cx="38" cy="10" r="2" fill="#ffd400"/><circle cx="24" cy="28" r="12" fill="#0b4fa8"/><circle cx="24" cy="28" r="8.5" fill="#6fb4ff"/><path d="M15.5 29c3-2.5 5.5 2.5 8.5 0s5.5 2.5 8.5 0v3a8.5 8.5 0 0 1-17 0z" fill="#fff" opacity=".85"/></svg>
-  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.3</div></div>
+  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.4</div></div>
   <div id="who" style="margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px"></div>
  </div>
  <nav id="nav">
@@ -153,8 +169,8 @@ table.t{width:100%;border-collapse:collapse}.t th{font-size:13px;color:var(--mut
  let fs;try{fs=FS.initializeFirestore(app,{ignoreUndefinedProperties:true,localCache:FS.persistentLocalCache({tabManager:FS.persistentMultipleTabManager()})})}catch(e){fs=FS.initializeFirestore(app,{ignoreUndefinedProperties:true})}
  window.FB={
   onAuth:cb=>AU.onAuthStateChanged(auth,cb),login:(e,p)=>AU.signInWithEmailAndPassword(auth,e,p),logout:()=>AU.signOut(auth),
-  col:(c,next,err)=>FS.onSnapshot(FS.collection(fs,c),s=>next(s.docs.map(d=>({...d.data(),id:d.id})),s.metadata.fromCache),err),
-  doc:(p,next,err)=>FS.onSnapshot(FS.doc(fs,p),s=>next(s.exists()?s.data():null,s.metadata.fromCache),err),
+  col:(c,next,err)=>FS.onSnapshot(FS.collection(fs,c),{includeMetadataChanges:true},s=>next(s.docs.map(d=>({...d.data(),id:d.id})),s.metadata.fromCache),err),
+  doc:(p,next,err)=>FS.onSnapshot(FS.doc(fs,p),{includeMetadataChanges:true},s=>next(s.exists()?s.data():null,s.metadata.fromCache),err),
   set:(c,id,o)=>FS.setDoc(FS.doc(fs,c,id),o),del:(c,id)=>FS.deleteDoc(FS.doc(fs,c,id)),setPath:(p,o)=>FS.setDoc(FS.doc(fs,p),o)};
  window.dispatchEvent(new Event('fbready'));
 }catch(e){window.FBERR=String(e&&(e.code||e.message)||e);window.dispatchEvent(new Event('fberror'))}})();
@@ -170,6 +186,10 @@ const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return isoOf(d)}
 const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const yy=d=>pad((d.getFullYear()+543)%100);
 const thS=s=>{if(!s)return'-';const d=parse(s);return d.getDate()+' '+TH_M[d.getMonth()]+yy(d)};
+const fmtD=el=>{const w=el.parentNode;if(!w||!w.classList||!w.classList.contains('dtw'))return;const t=el.value?thS(el.value):'เลือกวันที่';if(w.lastChild.textContent!==t)w.lastChild.textContent=t};
+const wrapD=root=>root.querySelectorAll('input[type=date]').forEach(el=>{if(!el.parentNode.classList.contains('dtw')){const w=document.createElement('span');w.className='dtw';el.before(w);w.append(el,document.createElement('i'))}fmtD(el)});
+new MutationObserver(()=>wrapD(document.body)).observe(document.body,{childList:true,subtree:true});
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.type==='date')fmtD(e.target)},true));
 const dot=s=>{if(!s)return'';const d=parse(s);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+yy(d)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const n=Number(v);return isFinite(n)?n:0};
@@ -394,9 +414,9 @@ function vHome(){
  ${isOwner?`<div class="kpi"><b>${money(sales)}</b><span>รายรับเดือนนี้ (ชำระแล้ว, บาท)</span></div>`:''}</div>
  <div class="g2"><div><div class="card" style="margin-bottom:20px"><h2>รับผ้า</h2>
  <div id="inForm"><div class="seg" style="max-width:320px;margin-bottom:10px"><button data-act="ht" data-k="pkg" class="${homeT==='pkg'?'on':''}">ลูกค้าแพ็กเกจ</button><button data-act="ht" data-k="walk" class="${homeT==='walk'?'on':''}">รายชิ้น</button></div>
- <div class="inform" style="grid-template-columns:minmax(0,1fr) 160px auto">${homeT==='pkg'?`<label class="f" style="margin:0"><span>ลูกค้า</span><select id="inCust"><option value="">— เลือกลูกค้า —</option>${custList().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>`:`<label class="f" style="margin:0"><span>ชื่อลูกค้า</span><input id="inName" list="cl2" placeholder="พิมพ์ชื่อลูกค้า"><datalist id="cl2">${custList().map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist></label>`}
+ <div class="inform">${homeT==='pkg'?`<label class="f" style="margin:0"><span>ลูกค้า</span><select id="inCust"><option value="">เลือกลูกค้า</option>${custList().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>`:`<label class="f" style="margin:0"><span>ชื่อลูกค้า</span><input id="inName" list="cl2" placeholder="พิมพ์ชื่อลูกค้า"><datalist id="cl2">${custList().map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist></label>`}
  <label class="f" style="margin:0"><span>วันที่รับ</span><input type="date" id="inDate" value="${today()}"></label><button class="pri" data-act="inadd">+ รับผ้า</button></div></div>
- ${inWait.map(x=>`<div class="lrow"><span class="date">${thS(x.received)}</span><span class="grow"><b>${esc(x.custName)}</b> <span class="chip">${x.type==='pkg'?'แพ็กเกจ':'รายชิ้น'}</span></span><div class="acts"><button class="pri" data-act="inready" data-id="${esc(x.id)}">งานเสร็จ</button><button class="dan" data-act="indel" data-id="${esc(x.id)}">ลบ</button></div></div>`).join('')||'<div class="empty">ยังไม่มีผ้าที่รับไว้</div>'}</div>
+ ${inWait.map(x=>`<div class="lrow irow"><span class="date">${thS(x.received)}</span><span class="grow"><b>${esc(x.custName)}</b><span class="chip">${x.type==='pkg'?'แพ็กเกจ':'รายชิ้น'}</span></span><div class="acts"><button class="pri" data-act="inready" data-id="${esc(x.id)}">งานเสร็จ</button><button class="dan" data-act="indel" data-id="${esc(x.id)}">ลบ</button></div></div>`).join('')||'<div class="empty">ยังไม่มีผ้าที่รับไว้</div>'}</div>
  <div class="card"><h2>งานรอส่งคืน</h2>
  ${inReady.map(x=>`<div class="need"><div class="lrow" style="border:0;padding:0"><span class="date">${thS(x.received)}</span><span class="grow"><b>${esc(x.custName)}</b> <span class="chip">${x.type==='pkg'?'แพ็กเกจ':'รายชิ้น'}</span><br><b class="r small">งานเสร็จแล้ว แต่ยังไม่ได้ออกบิล ต้องกรอกข้อมูลบิล</b></span><div class="acts"><button class="pri" style="background:var(--red);border-color:var(--red)" data-act="inbill" data-id="${esc(x.id)}">ออกบิล</button><button class="dan" data-act="indel" data-id="${esc(x.id)}">ลบ</button></div></div></div>`).join('')}
  ${pend.length||inReady.length?pend.map(b=>{const late=b.ret&&b.ret<t,isT=b.ret===t;return `<div class="lrow"><span class="date" style="color:${late?'var(--red)':isT?'var(--blue)':'inherit'}">${b.ret?thS(b.ret):'-'}${late?' (เลยกำหนด)':isT?' (วันนี้)':''}</span><span class="grow"><b>${esc(b.custName)}</b> <span class="mute small">· ${b.pieces} ชิ้น${b.hangers?` · ไม้แขวน ${b.hangers}`:''}</span></span><div class="acts">${b.type==='walk'?(b.paid?'<span class="chip ok" style="align-self:center">ชำระแล้ว</span>':`<button data-act="billpaid" data-id="${esc(b.id)}">ชำระเงินแล้ว</button>`):''}<button data-act="bill" data-id="${esc(b.id)}">ดูบิล</button><button class="dan" data-act="delbill" data-id="${esc(b.id)}">ลบ</button><button class="pri" data-act="done" data-id="${esc(b.id)}">ส่งคืนแล้ว</button></div></div>`}).join(''):`<div class="empty">ไม่มีงานค้าง</div>`}
