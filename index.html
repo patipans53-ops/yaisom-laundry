@@ -44,6 +44,32 @@ button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(
 nav{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:12px auto 0;scrollbar-width:none}
 nav button{flex:none;background:transparent;border:0;color:#fff;opacity:.8;border-radius:10px 10px 0 0;padding:10px 16px}
 nav button.on{background:var(--bg);color:var(--ink);opacity:1}
+details.cg{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;padding:0 12px}
+details.cg>summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;min-height:48px;font-size:17px}
+details.cg>summary::-webkit-details-marker{display:none}
+details.cg>summary::before{content:'▸';font-size:14px;color:var(--mute);transition:transform .15s}
+details.cg[open]>summary::before{transform:rotate(90deg)}
+.cgs{margin-left:auto;font-size:14px;color:var(--blue);font-weight:700}
+.item.ci{border-top:1px dashed var(--line)}
+.cl{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;flex:1;min-width:0}
+.cl b{overflow-wrap:anywhere}
+.svc label.hd{color:var(--red)}
+.item.wi{display:block}.wtop{display:flex;gap:10px;align-items:center;justify-content:space-between}.wtop>div:first-child{display:grid;min-width:0}.item.wi .svc{margin:6px 0 0;align-items:center}.wp{margin-left:auto;font-size:15px}
+.svc{display:flex!important;flex-wrap:wrap;gap:4px 10px!important;margin-bottom:4px}
+.svc label{display:inline-flex!important;align-items:center;gap:4px;white-space:nowrap;min-height:36px}
+@media(max-width:480px){.item .stp{gap:4px}.item .stp input{width:48px}.item .stp button{width:38px}}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.ccol{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px}
+.ccol h3{font-size:16px;margin:2px 0 6px;text-align:center}
+.crow{display:flex;gap:8px;align-items:center;min-width:0}
+.cname{flex:1;min-width:0;min-height:40px;text-align:start;border:1.5px solid transparent;background:transparent;padding:6px 8px;font-weight:600;overflow-wrap:anywhere}
+.cname.sel{border-color:var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card))}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(48px,64px));gap:6px;align-items:center;margin-bottom:6px}
+.prow.ph{font-size:13px;font-weight:700;color:var(--mute);text-align:center}.prow.ph>span:first-child{text-align:start}
+.prow input{padding:6px 4px;text-align:center;min-height:40px}
+.p-wash,.pw{border-color:#3b9be0!important;color:#3b9be0}.p-iron,.pi{border-color:#2f9e55!important;color:#2f9e55}.p-hard,.ph2{border-color:var(--red)!important;color:var(--red)}
+.prow input.p-wash,.prow input.p-iron,.prow input.p-hard{color:var(--ink)}
+#updBar{position:fixed;left:0;right:0;bottom:0;z-index:40;border:0;border-radius:0;min-height:52px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--blue);color:#fff;font-weight:700;font-size:16px}
 #banner:not(:empty){background:color-mix(in srgb,var(--amber) 18%,var(--card));color:var(--ink);padding:10px max(4vw,14px);font-size:14px;border-bottom:1px solid var(--line)}
 main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
@@ -118,7 +144,7 @@ input[type=date]{min-width:0}
 <header class="top">
  <div class="row">
   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="3" width="40" height="42" rx="7" fill="#fff"/><rect x="9" y="8" width="8" height="4" rx="2" fill="#0b4fa8"/><circle cx="38" cy="10" r="2" fill="#ffd400"/><circle cx="24" cy="28" r="12" fill="#0b4fa8"/><circle cx="24" cy="28" r="8.5" fill="#6fb4ff"/><path d="M15.5 29c3-2.5 5.5 2.5 8.5 0s5.5 2.5 8.5 0v3a8.5 8.5 0 0 1-17 0z" fill="#fff" opacity=".85"/></svg>
-  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.4</div></div>
+  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.5</div></div>
   <div id="who" style="margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px"></div>
  </div>
  <nav id="nav">
@@ -197,6 +223,25 @@ const money=n=>num(n).toLocaleString('th-TH');
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const $=s=>document.querySelector(s);
 
+/* ---------- auto update: ทุกครั้งที่อัปไฟล์ใหม่ขึ้น GitHub ให้เพิ่มเลข APP_VER ---------- */
+const APP_VER='1.5';
+(()=>{const sub=document.getElementById('shopSub');if(sub)sub.textContent='ระบบแพ็กเกจและบิลร้านซักรีด · Ver.'+APP_VER;
+ if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
+ const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
+ const t0=Date.now();let last=0;
+ const go=v=>{try{sessionStorage.setItem('updTried',v)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)};
+ const bar=v=>{if(document.getElementById('updBar'))return;const b=document.createElement('button');b.id='updBar';b.textContent='มีเวอร์ชันใหม่ Ver.'+v+' — แตะเพื่ออัปเดต';b.onclick=()=>go(v);document.body.append(b)};
+ async function check(){if(Date.now()-last<60000||!navigator.onLine)return;last=Date.now();
+  try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+   const m=(await r.text()).match(/const APP_VER='([\d.]+)'/);if(!m||!newer(m[1],APP_VER))return;
+   let tried='';try{tried=sessionStorage.getItem('updTried')||''}catch(e){}
+   if(Date.now()-t0<8000&&tried!==m[1])go(m[1]);else bar(m[1])}catch(e){}}
+ setTimeout(check,300);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+ addEventListener('pageshow',e=>{if(e.persisted)check()});
+ setInterval(check,30*60000);
+})();
+
 const DEF={
  shop:{name:'YAISOM LAUNDRY',phone:'095-629-7887',line:'@935eiqkn',hours:'เปิดบริการทุกวัน 08:00 - 20:00 หยุดทุกวันเสาร์'},
  packages:[
@@ -206,9 +251,18 @@ const DEF={
  mult:{normal:1,dress:2,linen:2},
  specials:[{label:'เสื้อกันหนาว (เล็ก)',mult:2},{label:'เสื้อกันหนาว (ใหญ่)',mult:4},{label:'กระโปรงใหญ่',mult:2},{label:'เสื้อไหมพรม',mult:2},{label:'กางเกงขาบานใหญ่',mult:2},{label:'ชุดกางเกงสายเดี่ยว',mult:3}],
  walkin:[{label:'รีดปกติ-เสื้อ',price:15},{label:'รีดปกติ-กางเกง',price:15},{label:'รีดยีนส์-กางเกง',price:20},{label:'รีดยาก-เสื้อ',price:25},{label:'รีดยาก-เดรสสั้น',price:30},{label:'รีดยาก-เดรสยาว',price:40}],
+ counts:[{id:'normal',label:'ผ้าธรรมดา',mult:1,on:true},{id:'dress',label:'ผ้าเดรส',mult:2,on:true},{id:'long',label:'ชุดยาว',mult:2,on:true},{id:'linen',label:'ผ้าลินิน',mult:2,on:true},{id:'k0',label:'เสื้อกันหนาว (เล็ก)',mult:2,on:true},{id:'k2',label:'กระโปรงใหญ่',mult:2,on:true},{id:'k3',label:'เสื้อไหมพรม',mult:2,on:true},{id:'k4',label:'กางเกงขาบานใหญ่',mult:2,on:true},{id:'k5',label:'ชุดกางเกงสายเดี่ยว',mult:3,on:true},{id:'k1',label:'เสื้อกันหนาว (ใหญ่)',mult:4,on:true}],
+ prices:[{id:'w1',label:'เสื้อ',wash:0,iron:15,hard:25,on:true},{id:'w2',label:'กางเกง',wash:0,iron:15,hard:0,on:true},{id:'w3',label:'กางเกงยีนส์',wash:0,iron:20,hard:0,on:true},{id:'w4',label:'เดรสสั้น',wash:0,iron:0,hard:30,on:true},{id:'w5',label:'เดรสยาว',wash:0,iron:0,hard:40,on:true}],
  lowPieces:10,warnDays:5};
+/* Ver.1.5: นับผ้า = counts (แยกหมวดตามจำนวนชิ้น), ราคารายชิ้น = prices (ซัก/รีดปกติ/รีดยาก) — แปลงจากรูปแบบเดิม (mult/specials/walkin) ให้อัตโนมัติ */
+function migCounts(x){if(Array.isArray(x.counts))return x.counts;if(!x.mult&&!x.specials)return null;const m={normal:1,dress:2,linen:2,...(x.mult||{})};
+ return[{id:'normal',label:'ผ้าธรรมดา',mult:num(m.normal)||1},{id:'dress',label:'ผ้าเดรส',mult:num(m.dress)||2},{id:'long',label:'ชุดยาว',mult:num(m.dress)||2},{id:'linen',label:'ผ้าลินิน',mult:num(m.linen)||2},
+  ...(Array.isArray(x.specials)?x.specials:[]).map((sp,i)=>({id:'k'+i,label:sp.label,mult:num(sp.mult)||1}))].map(c=>({...c,on:true}))}
+function migPrices(x){if(Array.isArray(x.prices))return x.prices;if(!Array.isArray(x.walkin))return null;const out=[],get=n=>{let o=out.find(q=>q.label===n);if(!o){o={id:'w'+(out.length+1),label:n,wash:0,iron:0,hard:0,on:true};out.push(o)}return o};
+ x.walkin.forEach(w=>{const lb=String(w.label||'').trim(),i=lb.indexOf('-');let k='iron',n=lb;if(i>0){const a=lb.slice(0,i).trim(),b=lb.slice(i+1).trim();n=b;if(a.includes('ยาก'))k='hard';else if(a.includes('ยีนส์'))n=b+'ยีนส์'}
+  const o=get(n||'รายการ');o[k]=num(w.price);if(num(w.wash))o.wash=num(w.wash)});return out}
 const clone=o=>JSON.parse(JSON.stringify(o));
-function mergeSet(x){const d=clone(DEF);if(!x)return d;return{...d,...x,shop:{...d.shop,...(x.shop||{})},mult:{...d.mult,...(x.mult||{})},packages:Array.isArray(x.packages)&&x.packages.length?x.packages:d.packages,specials:Array.isArray(x.specials)?x.specials:d.specials,walkin:Array.isArray(x.walkin)?x.walkin:d.walkin}}
+function mergeSet(x){const d=clone(DEF);if(!x)return d;return{...d,...x,shop:{...d.shop,...(x.shop||{})},mult:{...d.mult,...(x.mult||{})},packages:Array.isArray(x.packages)&&x.packages.length?x.packages:d.packages,specials:Array.isArray(x.specials)?x.specials:d.specials,walkin:Array.isArray(x.walkin)?x.walkin:d.walkin,counts:migCounts(x)||d.counts,prices:migPrices(x)||d.prices}}
 
 const S={customers:{},subs:{},bills:{},logs:{},expenses:{},intake:{},settings:clone(DEF)};let homeT='pkg';const KEEP=30;let histDay='',histK='all';
 let mode='loading',readonly=false,me='',isOwner=false,isAdmin=false,myRole='staff',expUnsub=null,monSel='',staff={},unsubs=[],view='home',selCust='',F=null,custQ='',billQ='',billF='in';
@@ -290,11 +344,17 @@ const nextNo=()=>Math.max(0,...Object.values(S.bills).map(b=>num(b.no)))+1;
 const pkgDef=id=>S.settings.packages.find(p=>p.id===id)||S.settings.packages[0];
 function mkSub(pk,cid,start,paid,auto){const days=num(pk.days)||30;return{id:uid('s'),customerId:cid,pkg:pk.id,name:pk.name,service:pk.service,price:num(pk.price),cap:num(pk.cap),days,start,end:addDays(start,days-1),bonus:0,paid:!!paid,paidAt:paid?today():'',auto:!!auto,createdAt:Date.now()}}
 
-function newF(){return{type:'pkg',custName:'',phone:'',received:today(),ret:addDays(today(),2),baskets:'',hangers:'',items:{normal:'',dress:'',linen:''},specials:[],walk:{},walkSvc:{},walkSp:[],walkPaid:false,walkPaidAt:today(),saveCust:false,forceRenew:false,newPkg:'',newStart:'',newPaid:true,newPaidAt:today(),note:'',autoNote:'',intakeId:''}}
+function newF(){return{type:'pkg',custName:'',phone:'',received:today(),ret:addDays(today(),2),baskets:'',hangers:'',items:{},specials:[],walk:{},walkSvc:{},walkSp:[],walkPaid:false,walkPaidAt:today(),saveCust:false,forceRenew:false,newPkg:'',newStart:'',newPaid:true,newPaidAt:today(),note:'',autoNote:'',intakeId:''}}
 
-const svcOf=(F,i)=>F.walkSvc[i]||{wash:false,iron:true};
-const unitPrice=(w,sv)=>(sv.iron?num(w.price):0)+(sv.wash?num(w.wash):0);
-const svcTxt=l=>l.wash&&l.iron?'ซัก+รีด':l.wash?'ซัก':l.iron?'รีด':'';
+const cntOn=()=>S.settings.counts.filter(c=>c.on!==false);
+const prOn=()=>S.settings.prices.filter(w=>w.on!==false);
+const groupsOf=list=>{const g={};list.forEach(c=>{const m=num(c.mult)||1;(g[m]=g[m]||[]).push(c)});return Object.keys(g).map(Number).sort((a,b)=>a-b).map(m=>({m,items:g[m]}))};
+const defSvc=w=>num(w.iron)?{wash:false,iron:true,hard:false}:num(w.hard)?{wash:false,iron:false,hard:true}:num(w.wash)?{wash:true,iron:false,hard:false}:{wash:false,iron:true,hard:false};
+const svcOf=(F,w)=>F.walkSvc[w.id]||defSvc(w);
+const unitPrice=(w,sv)=>(sv.wash?num(w.wash):0)+(sv.hard?num(w.hard):sv.iron?num(w.iron):0);
+const noPrice=(w,sv)=>(sv.wash&&!num(w.wash))||(sv.hard&&!num(w.hard))||(sv.iron&&!sv.hard&&!num(w.iron));
+const svcTxt=l=>[l.wash?'ซัก':'',l.hard?'รีดยาก':l.iron?'รีด':''].filter(Boolean).join('+');
+const openG=new Set();
 /* Build a bill (used for live preview and for saving) */
 function buildBill(F){
  const st=S.settings,d=F.received||today(),name=(F.custName||'').trim();
@@ -302,15 +362,14 @@ function buildBill(F){
  let cust=name?findCust(name):null,newCust=null;
  if(name&&!cust&&F.type==='walk'&&F.saveCust){newCust={id:uid('c'),name,phone:(F.phone||'').trim(),note:'',autoRenew:true,createdAt:Date.now()};cust=newCust}
  if(F.type==='walk'){
-  let noWash=false;
-  const std=st.walkin.map((w,i)=>{const sv=svcOf(F,i);if(sv.wash&&!num(w.wash)&&num(F.walk[i])>0)noWash=true;return{label:w.label,wash:!!sv.wash,iron:!!sv.iron,price:unitPrice(w,sv),qty:num(F.walk[i])}}).filter(l=>l.qty>0).map(l=>({...l,amount:l.qty*l.price}));
-  const sp=F.walkSp.filter(x=>(x.label||'').trim()||num(x.price)).map(x=>({label:(x.label||'').trim()||'ผ้าพิเศษ',wash:!!x.wash,iron:!!x.iron,price:num(x.price),qty:1,amount:num(x.price),note:(x.note||'').trim(),special:true}));
+  const miss=[];
+  const std=prOn().map(w=>{const sv=svcOf(F,w),q=num(F.walk[w.id]);if(q>0&&noPrice(w,sv))miss.push(w.label);return{label:w.label,wash:!!sv.wash,iron:!!sv.iron&&!sv.hard,hard:!!sv.hard,price:unitPrice(w,sv),qty:q}}).filter(l=>l.qty>0).map(l=>({...l,amount:l.qty*l.price}));
+  const sp=F.walkSp.filter(x=>(x.label||'').trim()||num(x.price)).map(x=>({label:(x.label||'').trim()||'ผ้าพิเศษ',wash:!!x.wash,iron:!!x.iron&&!x.hard,hard:!!x.hard,price:num(x.price),qty:1,amount:num(x.price),note:(x.note||'').trim(),special:true}));
   const lines=[...std,...sp];
   const bill={...base,type:'walk',customerId:cust?cust.id:'',custName:name||'ลูกค้าทั่วไป',walk:{lines,total:lines.reduce((t,l)=>t+l.amount,0)},pieces:lines.reduce((t,l)=>t+l.qty,0),allocs:[],paid:!!F.walkPaid,paidAt:F.walkPaid?(F.walkPaidAt||today()):''};
-  return{bill,newCust,newSubs:[],warn:noWash?'มีรายการที่เลือก "ซัก" แต่ยังไม่ได้ตั้งราคาซัก (คิดเป็น 0 บาท) — ตั้งราคาได้ที่หน้า ตั้งค่า':'',err:lines.length?'':'ยังไม่ได้ใส่จำนวนผ้า'};
+  return{bill,newCust,newSubs:[],warn:miss.length?`ยังไม่ได้ตั้งราคาบริการที่เลือก (คิดเป็น 0 บาท): ${miss.join(', ')} — ตั้งราคาได้ที่หน้า ตั้งค่า`:'',err:lines.length?'':'ยังไม่ได้ใส่จำนวนผ้า'};
  }
- const m=st.mult;
- const lines=[{label:'เสื้อ/กางเกง',unit:'ชิ้น',mult:num(m.normal)||1,qty:num(F.items.normal)},{label:'เดรส/ชุดยาว',unit:'ชุด',mult:num(m.dress)||1,qty:num(F.items.dress)},{label:'ผ้าลินิน',unit:'ตัว',mult:num(m.linen)||1,qty:num(F.items.linen)},
+ const lines=[...cntOn().map(c=>{const mu=num(c.mult)||1;return{label:c.label,unit:mu===1?'ชิ้น':'ตัว',mult:mu,qty:num(F.items[c.id])}}),
   ...F.specials.map(s=>({label:(s.label||'').trim()||'ผ้าพิเศษ',unit:'ตัว',mult:num(s.mult)||1,qty:num(s.qty),note:(s.note||'').trim(),special:true}))].filter(l=>l.qty>0).map(l=>({...l,pieces:l.qty*l.mult}));
  const pieces=lines.reduce((t,l)=>t+l.pieces,0);
  if(!cust)return{bill:{...base,type:'pkg',custName:'',lines,pieces,allocs:[],snap:null},newSubs:[],err:'เลือกลูกค้าแพ็กเกจ (เพิ่มลูกค้าใหม่ได้ที่หน้า ลูกค้า)'};
@@ -375,6 +434,7 @@ function billText(b){
 
 /* ---------- views ---------- */
 function render(){
+ if(view!=='settings')SD=null;
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
  $('#shopName').textContent=S.settings.shop.name;
  const m=$('#main');
@@ -425,24 +485,27 @@ function vHome(){
 }
 
 function stepper(k,v){return `<div class="stp"><button type="button" data-act="step" data-k="${k}" data-d="-1" aria-label="ลด">−</button><input inputmode="numeric" data-f="${k}" value="${esc(v)}" placeholder="0"><button type="button" data-act="step" data-k="${k}" data-d="1" aria-label="เพิ่ม">+</button></div>`}
+function gSum(g){const q=g.items.reduce((t,c)=>t+num(F.items[c.id]),0);return q?`${q} ตัว = ${q*g.m} ชิ้น`:''}
+function updGroups(){document.querySelectorAll('[data-ci]').forEach(el=>{el.checked=num(F.items[el.dataset.ci])>0});
+ groupsOf(cntOn()).forEach(g=>{const el=document.querySelector(`[data-gs="${g.m}"]`);if(el)el.textContent=gSum(g)})}
 function vNew(){
- const st=S.settings,m=st.mult;
+ const st=S.settings;
  let items='';
  if(F.type==='pkg'){
-  items=`<div class="item"><div><b>ผ้าธรรมดา (เสื้อ/กางเกง)</b><span class="mute">นับ ${m.normal} ชิ้น ต่อตัว</span></div>${stepper('items.normal',F.items.normal)}</div>
-  <div class="item"><div><b>ผ้าเดรส / ชุดยาว</b><span class="mute">นับ ${m.dress} ชิ้น ต่อชุด</span></div>${stepper('items.dress',F.items.dress)}</div>
-  <div class="item"><div><b>ผ้าลินิน</b><span class="mute">นับ ${m.linen} ชิ้น ต่อตัว</span></div>${stepper('items.linen',F.items.linen)}</div>
-  <h3 style="font-size:17px;margin-top:16px">ผ้าพิเศษอื่นๆ</h3>
-  ${F.specials.map((s,i)=>`<div class="sp"><select data-preset="${i}"><option value="">เลือกจากรายการที่ตั้งไว้…</option>${st.specials.map((p,j)=>`<option value="${j}">${esc(p.label)} (นับ ${num(p.mult)} ชิ้น)</option>`).join('')}</select>
+  items=groupsOf(cntOn()).map(g=>`<details class="cg" data-g="${g.m}" ${g.m===1||openG.has(g.m)||g.items.some(c=>num(F.items[c.id])>0)?'open':''}><summary><b>นับ ${g.m} ชิ้น</b><span class="cgs" data-gs="${g.m}">${gSum(g)}</span></summary>
+   ${g.items.map(c=>`<div class="item ci"><label class="cl"><input type="checkbox" class="ck" data-ci="${esc(c.id)}" ${num(F.items[c.id])>0?'checked':''}><b>${esc(c.label)}</b></label>${stepper('items.'+c.id,F.items[c.id]||'')}</div>`).join('')}</details>`).join('')+`
+  <h3 style="font-size:17px;margin-top:16px">ผ้าอื่นๆ (ไม่อยู่ในรายการ)</h3>
+  ${F.specials.map((s,i)=>`<div class="sp">
    <div class="r"><label class="f"><span>ชื่อรายการ</span><input data-sp="${i}" data-k="label" value="${esc(s.label)}" placeholder="เช่น ผ้านวม"></label><label class="f"><span>นับตัวละ (ชิ้น)</span><input inputmode="numeric" data-sp="${i}" data-k="mult" value="${esc(s.mult)}"></label></div>
    <div class="r"><label class="f"><span>หมายเหตุ</span><input data-sp="${i}" data-k="note" value="${esc(s.note)}" placeholder="เช่น มีคราบ, ผ้าไหม"></label><label class="f"><span>จำนวน (ตัว)</span><input inputmode="numeric" data-sp="${i}" data-k="qty" value="${esc(s.qty)}"></label></div>
    <button type="button" class="dan" data-act="rmsp" data-i="${i}">ลบรายการนี้</button></div>`).join('')}
-  <button type="button" data-act="addsp" style="margin-top:8px">+ เพิ่มผ้าพิเศษ</button>`;
+  <button type="button" data-act="addsp" style="margin-top:8px">+ เพิ่มผ้าอื่นๆ</button>`;
  }else{
-  items=st.walkin.map((w,i)=>{const sv=svcOf(F,i);return `<div class="item"><div><div class="svc"><label><input type="checkbox" class="ck" data-ws="${i}" data-k="wash" ${sv.wash?'checked':''}> ซัก</label><label><input type="checkbox" class="ck" data-ws="${i}" data-k="iron" ${sv.iron?'checked':''}> รีด</label></div><b>${esc(w.label)}</b><span class="mute">รีด ${money(w.price)} ฿ · ซัก ${num(w.wash)?money(w.wash)+' ฿':'ยังไม่ตั้งราคา'} → <b style="display:inline;color:var(--ink)">${money(unitPrice(w,sv))} ฿/ชิ้น</b></span></div>${stepper('walk.'+i,F.walk[i]||'')}</div>`}).join('')+
+  const pt=v=>num(v)?money(v)+' ฿':'-';
+  items=prOn().map(w=>{const sv=svcOf(F,w),k=esc(w.id);return `<div class="item wi"><div class="wtop"><div><b>${esc(w.label)}</b><span class="mute">ซัก ${pt(w.wash)} · รีด ${pt(w.iron)} · ยาก ${pt(w.hard)}</span></div>${stepper('walk.'+w.id,F.walk[w.id]||'')}</div><div class="svc"><label><input type="checkbox" class="ck" data-ws="${k}" data-k="wash" ${sv.wash?'checked':''}> ซัก</label><label><input type="checkbox" class="ck" data-ws="${k}" data-k="iron" ${sv.iron&&!sv.hard?'checked':''}> รีด</label><label class="hd"><input type="checkbox" class="ck" data-ws="${k}" data-k="hard" ${sv.hard?'checked':''}> รีดยาก</label><b class="wp" style="color:${noPrice(w,sv)?'var(--red)':'var(--ink)'}">${noPrice(w,sv)?'ยังไม่ตั้งราคา':money(unitPrice(w,sv))+' ฿/ชิ้น'}</b></div></div>`}).join('')+
   `<h3 style="font-size:17px;margin-top:16px">ผ้าพิเศษอื่นๆ</h3>
-  ${F.walkSp.map((x,i)=>`<div class="sp"><select data-wpreset="${i}"><option value="">เลือกจากรายการที่ตั้งไว้…</option>${st.specials.map((p,j)=>`<option value="${j}">${esc(p.label)}</option>`).join('')}</select>
-   <div class="svc"><label><input type="checkbox" class="ck" data-wsp="${i}" data-k="wash" ${x.wash?'checked':''}> ซัก</label><label><input type="checkbox" class="ck" data-wsp="${i}" data-k="iron" ${x.iron?'checked':''}> รีด</label></div>
+  ${F.walkSp.map((x,i)=>`<div class="sp">
+   <div class="svc"><label><input type="checkbox" class="ck" data-wsp="${i}" data-k="wash" ${x.wash?'checked':''}> ซัก</label><label><input type="checkbox" class="ck" data-wsp="${i}" data-k="iron" ${x.iron&&!x.hard?'checked':''}> รีด</label><label class="hd"><input type="checkbox" class="ck" data-wsp="${i}" data-k="hard" ${x.hard?'checked':''}> รีดยาก</label></div>
    <div class="r"><label class="f"><span>ชื่อรายการ</span><input data-wsp="${i}" data-k="label" value="${esc(x.label)}" placeholder="เช่น ผ้านวม"></label><label class="f"><span>ราคา (บาท)</span><input inputmode="numeric" data-wsp="${i}" data-k="price" value="${esc(x.price)}" placeholder="0"></label></div>
    <label class="f"><span>หมายเหตุ</span><input data-wsp="${i}" data-k="note" value="${esc(x.note)}" placeholder="เช่น มีคราบ, ผ้าไหม"></label>
    <button type="button" class="dan" data-act="rmwsp" data-i="${i}">ลบรายการนี้</button></div>`).join('')}
@@ -522,6 +585,20 @@ function vHist(){
  <div class="seg" style="flex-wrap:wrap">${[['all','ทั้งหมด'],...Object.entries(LOGK)].map(([k,t])=>`<button data-act="hk" data-k="${k}" class="${histK===k?'on':''}" style="flex:1 0 auto">${t}</button>`).join('')}</div>
  ${rows||'<div class="empty">ยังไม่มีประวัติ — ทุกการออกบิล ส่งคืน รับเงิน เปิดแพ็กเกจ จะถูกบันทึกที่นี่</div>'}</div>`;
 }
+let SD=null;
+const sdInit=()=>{if(!SD)SD={counts:clone(S.settings.counts),prices:clone(S.settings.prices),selC:[],selP:[]}};
+const sdChanged=()=>!!SD&&(JSON.stringify(SD.counts)!==JSON.stringify(S.settings.counts)||JSON.stringify(SD.prices)!==JSON.stringify(S.settings.prices));
+const sdDirty=()=>sdChanged()?'<p class="small" style="color:var(--red);font-weight:700;margin:4px 0 10px">มีการแก้ไขเงื่อนไข/ราคาที่ยังไม่บันทึก — กด "บันทึกการตั้งค่า" ด้านล่าง</p>':'';
+function cntBox(){sdInit();
+ return `<p class="small mute" style="margin:0 0 8px">ติ๊ก = เปิดใช้งาน (แสดงในหน้าออกบิล) · แตะที่ชื่อเพื่อเลือกรายการที่จะลบ</p>
+ <div class="cgrid">${groupsOf(SD.counts).map(g=>`<div class="ccol"><h3>${g.m} ชิ้น</h3>${g.items.map(c=>`<div class="crow"><input type="checkbox" class="ck" data-con="${esc(c.id)}" ${c.on!==false?'checked':''} aria-label="เปิดใช้งาน ${esc(c.label)}"><button type="button" class="cname ${SD.selC.includes(c.id)?'sel':''}" data-act="csel" data-id="${esc(c.id)}">${esc(c.label)}</button></div>`).join('')}</div>`).join('')}</div>
+ <div class="acts" style="margin:10px 0 0"><button type="button" data-act="cadd">+ เพิ่ม</button><button type="button" class="dan" data-act="cdel" ${SD.selC.length?'':'disabled'}>ลบอันที่เลือก${SD.selC.length?` (${SD.selC.length})`:''}</button></div>`}
+function prBox(){sdInit();
+ return `<p class="small mute" style="margin:0 0 8px">ราคา (บาท/ชิ้น) · เว้นว่าง = ไม่มีบริการนี้ · ติ๊ก = เปิดใช้งาน · แตะชื่อเพื่อเลือกลบ</p>
+ <div class="ptab"><div class="prow ph"><span>รายการ</span><span class="pw">ซัก</span><span class="pi">รีดปกติ</span><span class="ph2">รีดยาก</span></div>
+ ${SD.prices.map(w=>`<div class="prow"><span class="crow"><input type="checkbox" class="ck" data-pon="${esc(w.id)}" ${w.on!==false?'checked':''} aria-label="เปิดใช้งาน ${esc(w.label)}"><button type="button" class="cname ${SD.selP.includes(w.id)?'sel':''}" data-act="psel" data-id="${esc(w.id)}">${esc(w.label)}</button></span>${['wash','iron','hard'].map(k=>`<input inputmode="numeric" class="p-${k}" data-pp="${esc(w.id)}" data-k="${k}" value="${num(w[k])||''}" aria-label="${esc(w.label)} ${k==='wash'?'ซัก':k==='iron'?'รีดปกติ':'รีดยาก'}">`).join('')}</div>`).join('')}</div>
+ <div class="acts" style="margin:10px 0 0"><button type="button" data-act="padd">+ เพิ่ม</button><button type="button" class="dan" data-act="pdel" ${SD.selP.length?'':'disabled'}>ลบอันที่เลือก${SD.selP.length?` (${SD.selP.length})`:''}</button></div>`}
+const sdRedraw=()=>{const a=$('#cntBox'),b=$('#prBox'),c=$('#sdDirty');if(a)a.innerHTML=cntBox();if(b)b.innerHTML=prBox();if(c)c.innerHTML=sdDirty()};
 function vSet(){
  const st=S.settings,sh=st.shop;
  return `<div id="setForm" class="g2"><div class="card"><h2>ข้อมูลร้าน (หัวบิล)</h2>
@@ -532,10 +609,11 @@ function vSet(){
  ${st.packages.map((p,i)=>`<div class="sp"><b>Package ${i+1}</b><div class="two"><label class="f"><span>ชื่อ</span><input id="pN${i}" value="${esc(p.name)}"></label><label class="f"><span>บริการ</span><select id="pS${i}">${['ซัก-รีด','รีดอย่างเดียว'].map(o=>`<option ${o===p.service?'selected':''}>${o}</option>`).join('')}</select></label></div>
  <div class="g3" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label class="f"><span>ราคา (บาท)</span><input inputmode="numeric" id="pP${i}" value="${num(p.price)}"></label><label class="f"><span>จำนวนชิ้น</span><input inputmode="numeric" id="pC${i}" value="${num(p.cap)}"></label><label class="f"><span>ระยะเวลา (วัน)</span><input inputmode="numeric" id="pD${i}" value="${num(p.days)}"></label></div></div>`).join('')}
  <p class="small mute">แก้ราคาแล้วจะมีผลกับแพ็กเกจที่เปิดใหม่เท่านั้น แพ็กเกจเดิมของลูกค้าไม่เปลี่ยน</p></div>
- <div class="card"><h2>เงื่อนไขการนับ</h2>
- <div class="g3" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label class="f"><span>ผ้าธรรมดา</span><input inputmode="numeric" id="mN" value="${num(st.mult.normal)}"></label><label class="f"><span>ผ้าเดรส</span><input inputmode="numeric" id="mD" value="${num(st.mult.dress)}"></label><label class="f"><span>ผ้าลินิน</span><input inputmode="numeric" id="mL" value="${num(st.mult.linen)}"></label></div>
- <label class="f"><span>ผ้าพิเศษที่ใช้บ่อย (บรรทัดละรายการ: ชื่อ = จำนวนชิ้น)</span><textarea id="sSp" rows="6">${esc(st.specials.map(s=>`${s.label} = ${num(s.mult)}`).join('\n'))}</textarea></label>
- <label class="f"><span>ราคารายชิ้น (บรรทัดละรายการ: ชื่อ = ราคารีด = ราคาซัก) — ราคาซักเว้นไว้ก่อนได้</span><textarea id="sWk" rows="6">${esc(st.walkin.map(s=>`${s.label} = ${num(s.price)}${num(s.wash)?` = ${num(s.wash)}`:''}`).join('\n'))}</textarea></label>
+ <div class="card"><h2>เงื่อนไขการนับผ้า</h2>
+ <div id="cntBox">${cntBox()}</div>
+ <h2 style="margin-top:18px">ราคารายชิ้น</h2>
+ <div id="prBox">${prBox()}</div>
+ <div id="sdDirty">${sdDirty()}</div>
  <div class="two"><label class="f"><span>เตือนเมื่อเหลือไม่เกิน (ชิ้น)</span><input inputmode="numeric" id="sLow" value="${num(st.lowPieces)}"></label><label class="f"><span>เตือนก่อนหมดอายุ (วัน)</span><input inputmode="numeric" id="sWarn" value="${num(st.warnDays)}"></label></div>
  <button class="pri" data-act="saveset" style="width:100%">บันทึกการตั้งค่า</button>
  ${isOwner?vUsers():''}
@@ -642,7 +720,7 @@ document.addEventListener('click',async e=>{
  if(act==='askok'||act==='askno'){const r=askRes;askRes=null;close();r&&r(act==='askok');return}
  if(act==='payok'||act==='payno'){const r=payRes,d=act==='payok'?($('#payDate').value||today()):null;payRes=null;close();r&&r(d);return}
  if(act==='close')return close();
- if(act==='step'){const k=a.dataset.k,nv=Math.max(0,num(getPath(k))+num(a.dataset.d));setPath(k,nv?String(nv):'');const inp=a.parentElement.querySelector('input');if(inp)inp.value=nv||'';updPrev();return}
+ if(act==='step'){const k=a.dataset.k,nv=Math.max(0,num(getPath(k))+num(a.dataset.d));setPath(k,nv?String(nv):'');const inp=a.parentElement.querySelector('input');if(inp)inp.value=nv||'';if(k.startsWith('items.'))updGroups();updPrev();return}
  if(act==='type'){F.type=a.dataset.t;F.custName='';F.saveCust=false;render();return}
  if(act==='addsp'){F.specials.push({label:'',mult:2,qty:1,note:''});render();return}
  if(act==='rmsp'){F.specials.splice(num(a.dataset.i),1);render();return}
@@ -695,7 +773,14 @@ document.addEventListener('click',async e=>{
   if(!ch.length){close();return toast('ไม่มีการเปลี่ยนแปลง')}
   if(!await ask(`ยืนยันแก้ไขผู้ใช้งาน ${showId(id)}?`,'บันทึก',ch))return;
   const o={...u,name,role,updatedAt:Date.now()};FB.set('staff',id,o).catch(fail);staff[id]=o;log('set',`แก้ไขผู้ใช้งาน ${showId(id)}: ${ch.join(', ')}`);render();toast('บันทึกแล้ว');return}
- if(act==='addwsp'){F.walkSp.push({label:'',price:'',note:'',wash:false,iron:true});render();return}
+ if(act==='csel'||act==='psel'){sdInit();const L=act==='csel'?SD.selC:SD.selP,i=L.indexOf(id);if(i<0)L.push(id);else L.splice(i,1);sdRedraw();return}
+ if(act==='cadd'){modal(`<h2 style="font-size:20px">เพิ่มรายการนับผ้า</h2><label class="f"><span>1. หมวด (นับตัวละกี่ชิ้น)</span><select id="caM">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${n===2?'selected':''}>${n} ชิ้น</option>`).join('')}</select></label><label class="f"><span>2. ชื่อรายการ</span><input id="caL" placeholder="เช่น กระโปรงยาว"></label><div class="acts"><button data-act="close">ยกเลิก</button><button class="pri" data-act="cadd2">3. ยืนยันเพิ่ม</button></div>`);setTimeout(()=>$('#caL')&&$('#caL').focus(),50);return}
+ if(act==='cadd2'){sdInit();const lb=$('#caL').value.trim(),m=num($('#caM').value)||1;if(!lb)return toast('ใส่ชื่อรายการ');if(SD.counts.some(c=>c.label.trim()===lb))return toast('มีรายการนี้แล้ว');SD.counts.push({id:uid('k'),label:lb,mult:m,on:true});close();sdRedraw();toast('เพิ่มแล้ว — กด "บันทึกการตั้งค่า" เพื่อใช้งาน');return}
+ if(act==='cdel'||act==='pdel'){sdInit();const isC=act==='cdel',L=isC?SD.selC:SD.selP,arr=isC?SD.counts:SD.prices;if(!L.length)return;const names=arr.filter(x=>L.includes(x.id)).map(x=>x.label);
+  if(!await ask(`ลบ ${names.length} รายการนี้?`,'ลบ',names))return;if(isC){SD.counts=SD.counts.filter(x=>!L.includes(x.id));SD.selC=[]}else{SD.prices=SD.prices.filter(x=>!L.includes(x.id));SD.selP=[]}sdRedraw();toast('ลบแล้ว — กด "บันทึกการตั้งค่า" เพื่อยืนยัน');return}
+ if(act==='padd'){modal(`<h2 style="font-size:20px">เพิ่มรายการราคารายชิ้น</h2><label class="f"><span>ชื่อรายการ</span><input id="paL" placeholder="เช่น ผ้าปูที่นอน"></label><div class="g3" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label class="f"><span>ซัก</span><input inputmode="numeric" id="paW" class="p-wash"></label><label class="f"><span>รีดปกติ</span><input inputmode="numeric" id="paI" class="p-iron"></label><label class="f"><span>รีดยาก</span><input inputmode="numeric" id="paH" class="p-hard"></label></div><p class="small mute">เว้นว่าง = ไม่มีบริการนี้</p><div class="acts"><button data-act="close">ยกเลิก</button><button class="pri" data-act="padd2">ยืนยันเพิ่ม</button></div>`);setTimeout(()=>$('#paL')&&$('#paL').focus(),50);return}
+ if(act==='padd2'){sdInit();const lb=$('#paL').value.trim();if(!lb)return toast('ใส่ชื่อรายการ');if(SD.prices.some(w=>w.label.trim()===lb))return toast('มีรายการนี้แล้ว');const o={id:uid('w'),label:lb,wash:num($('#paW').value),iron:num($('#paI').value),hard:num($('#paH').value),on:true};if(!o.wash&&!o.iron&&!o.hard)return toast('ใส่ราคาอย่างน้อย 1 ช่อง');SD.prices.push(o);close();sdRedraw();toast('เพิ่มแล้ว — กด "บันทึกการตั้งค่า" เพื่อใช้งาน');return}
+ if(act==='addwsp'){F.walkSp.push({label:'',price:'',note:'',wash:false,iron:true,hard:false});render();return}
  if(act==='rmwsp'){F.walkSp.splice(num(a.dataset.i),1);render();return}
  if(act==='mon'){monSel=monAdd(monSel||today().slice(0,7),num(a.dataset.d));render();return}
  if(act==='addexp'){if(!guard())return;const amt=num($('#exAmt').value),lb=$('#exLabel').value.trim(),dt=$('#exDate').value||today();if(!lb)return toast('ใส่ชื่อรายการค่าใช้จ่าย');if(!amt)return toast('ใส่จำนวนเงิน');
@@ -721,18 +806,17 @@ document.addEventListener('click',async e=>{
  if(act==='saveset'){if(!guard())return;const st=clone(S.settings);
   st.shop={name:$('#sName').value.trim()||DEF.shop.name,phone:$('#sPhone').value.trim(),line:$('#sLine').value.trim(),hours:$('#sHours').value.trim()};
   st.packages=st.packages.map((p,i)=>({...p,name:$('#pN'+i).value.trim()||p.name,service:$('#pS'+i).value,price:num($('#pP'+i).value),cap:num($('#pC'+i).value)||p.cap,days:num($('#pD'+i).value)||30}));
-  st.mult={normal:num($('#mN').value)||1,dress:num($('#mD').value)||1,linen:num($('#mL').value)||1};
-  st.specials=parseList($('#sSp').value,'mult');st.walkin=$('#sWk').value.split('\n').map(l=>l.split('=').map(x=>x.trim())).filter(p=>p[0]&&p.length>1).map(p=>({label:p[0],price:num(p[1]),wash:num(p[2])}));st.lowPieces=num($('#sLow').value);st.warnDays=num($('#sWarn').value);
+  sdInit();st.counts=SD.counts.map(c=>({id:c.id,label:c.label,mult:num(c.mult)||1,on:c.on!==false}));st.prices=SD.prices.map(w=>({id:w.id,label:w.label,wash:num(w.wash),iron:num(w.iron),hard:num(w.hard),on:w.on!==false}));st.lowPieces=num($('#sLow').value);st.warnDays=num($('#sWarn').value);
   const o=S.settings,ch=[],cmp=(lab,a,b)=>{if(String(a??'')!==String(b??''))ch.push(`${lab}: ${a===''||a==null?'-':a} → ${b===''||b==null?'-':b}`)};
   cmp('ชื่อร้าน',o.shop.name,st.shop.name);cmp('เบอร์โทร',o.shop.phone,st.shop.phone);cmp('LINE ID',o.shop.line,st.shop.line);cmp('เวลาทำการ',o.shop.hours,st.shop.hours);
   st.packages.forEach((p,i)=>{const q=o.packages[i]||{},n=`Package ${i+1}`;cmp(n+' ชื่อ',q.name,p.name);cmp(n+' บริการ',q.service,p.service);cmp(n+' ราคา',num(q.price),p.price);cmp(n+' จำนวนชิ้น',num(q.cap),p.cap);cmp(n+' ระยะเวลา',num(q.days),p.days)});
-  cmp('นับผ้าธรรมดา',num(o.mult.normal),st.mult.normal);cmp('นับผ้าเดรส',num(o.mult.dress),st.mult.dress);cmp('นับผ้าลินิน',num(o.mult.linen),st.mult.linen);
-  if(JSON.stringify(o.specials.map(x=>[x.label,num(x.mult)]))!==JSON.stringify(st.specials.map(x=>[x.label,num(x.mult)])))ch.push(`รายการผ้าพิเศษ (${st.specials.length} รายการ)`);
-  if(JSON.stringify(o.walkin.map(x=>[x.label,num(x.price),num(x.wash)]))!==JSON.stringify(st.walkin.map(x=>[x.label,num(x.price),num(x.wash)])))ch.push(`ราคารายชิ้น (${st.walkin.length} รายการ)`);
+  const byId=l=>Object.fromEntries(l.map(x=>[x.id,x]));
+  {const A=byId(o.counts),B=byId(st.counts);st.counts.forEach(c=>{const q=A[c.id];if(!q)ch.push(`นับผ้า เพิ่ม: ${c.label} (${c.mult} ชิ้น)`);else{if((q.on!==false)!==c.on)ch.push(`นับผ้า ${c.on?'เปิด':'ปิด'}ใช้งาน: ${c.label}`);if(num(q.mult)!==c.mult)ch.push(`นับผ้า ${c.label}: ${num(q.mult)} → ${c.mult} ชิ้น`)}});o.counts.forEach(q=>{if(!B[q.id])ch.push(`นับผ้า ลบ: ${q.label}`)})}
+  {const A=byId(o.prices),B=byId(st.prices),T={wash:'ซัก',iron:'รีดปกติ',hard:'รีดยาก'};st.prices.forEach(w=>{const q=A[w.id];if(!q)ch.push(`ราคา เพิ่ม: ${w.label}`);else{if((q.on!==false)!==w.on)ch.push(`ราคา ${w.on?'เปิด':'ปิด'}ใช้งาน: ${w.label}`);Object.keys(T).forEach(k=>cmp(`ราคา ${w.label} ${T[k]}`,num(q[k])||'',w[k]||''))}});o.prices.forEach(q=>{if(!B[q.id])ch.push(`ราคา ลบ: ${q.label}`)})}
   cmp('เตือนเมื่อเหลือไม่เกิน (ชิ้น)',num(o.lowPieces),st.lowPieces);cmp('เตือนก่อนหมดอายุ (วัน)',num(o.warnDays),st.warnDays);
   if(!ch.length)return toast('ไม่มีการเปลี่ยนแปลง');
   if(!await ask('ยืนยันบันทึกการตั้งค่า?','บันทึก',ch))return;
-  await putSettings(st);log('set',`แก้ไขการตั้งค่า: ${ch.slice(0,6).join(', ')}${ch.length>6?' …':''}`);render();toast('บันทึกการตั้งค่าแล้ว');return}
+  SD=null;await putSettings(st);log('set',`แก้ไขการตั้งค่า: ${ch.slice(0,6).join(', ')}${ch.length>6?' …':''}`);render();toast('บันทึกการตั้งค่าแล้ว');return}
  if(act==='export'){const t=JSON.stringify({customers:S.customers,subs:S.subs,bills:S.bills,settings:S.settings});$('#bk').value=t;try{await navigator.clipboard.writeText(t);toast('คัดลอกข้อมูลสำรองแล้ว')}catch(err){$('#bk').select();toast('เลือกข้อความแล้ว กดคัดลอกเอง')}return}
  if(act==='import'){if(!guard())return;let j;try{j=JSON.parse($('#bk').value)}catch(err){return toast('ข้อมูลไม่ถูกต้อง')}
   if(!await ask('นำเข้าข้อมูลนี้? รายการที่ id ซ้ำจะถูกเขียนทับ','นำเข้า'))return;
@@ -742,10 +826,12 @@ document.addEventListener('input',e=>{
  const t=e.target;
  if(t.dataset.q){if(t.dataset.q==='c')custQ=t.value;else billQ=t.value;const pos=t.selectionStart;render();const n=document.querySelector(`[data-q="${t.dataset.q}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}return}
  if(t.id==='esCap'){$('#esRem').textContent=num(t.dataset.cap)-num(t.value);return}
+ if(t.dataset.pp!==undefined){sdInit();const w=SD.prices.find(x=>x.id===t.dataset.pp);if(w)w[t.dataset.k]=num(t.value);const c=$('#sdDirty');if(c)c.innerHTML=sdDirty();return}
  if(view!=='new')return;
- if(t.dataset.ws!==undefined){const i=t.dataset.ws;F.walkSvc[i]={...svcOf(F,i),[t.dataset.k]:t.checked};render();return}
- if(t.dataset.wsp!==undefined){const x=F.walkSp[num(t.dataset.wsp)];if(x)x[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;updPrev();return}
- if(t.dataset.f){if(t.type==='checkbox'){F[t.dataset.f]=t.checked;if(t.dataset.f==='walkPaid'){render();return}}else setPath(t.dataset.f,t.value);if(['custName','received','newPaid'].includes(t.dataset.f)){if(t.dataset.f==='custName'){F.newPkg='';F.forceRenew=false}updCust()}updPrev();return}
+ if(t.dataset.ci!==undefined){const id=t.dataset.ci;F.items[id]=t.checked?String(Math.max(1,num(F.items[id]))):'';const inp=document.querySelector(`input[data-f="items.${id}"]`);if(inp)inp.value=F.items[id];updGroups();updPrev();return}
+ if(t.dataset.ws!==undefined){const w=S.settings.prices.find(x=>x.id===t.dataset.ws);if(!w)return;const k=t.dataset.k,sv={...svcOf(F,w),[k]:t.checked};if(t.checked&&k==='hard')sv.iron=false;if(t.checked&&k==='iron')sv.hard=false;F.walkSvc[w.id]=sv;render();return}
+ if(t.dataset.wsp!==undefined){const x=F.walkSp[num(t.dataset.wsp)];if(x){const k=t.dataset.k;x[k]=t.type==='checkbox'?t.checked:t.value;if(t.type==='checkbox'&&t.checked&&(k==='hard'||k==='iron')){x[k==='hard'?'iron':'hard']=false;render();return}}updPrev();return}
+ if(t.dataset.f){if(t.type==='checkbox'){F[t.dataset.f]=t.checked;if(t.dataset.f==='walkPaid'){render();return}}else{setPath(t.dataset.f,t.value);if(t.dataset.f.startsWith('items.'))updGroups()}if(['custName','received','newPaid'].includes(t.dataset.f)){if(t.dataset.f==='custName'){F.newPkg='';F.forceRenew=false}updCust()}updPrev();return}
  if(t.dataset.sp){F.specials[num(t.dataset.sp)][t.dataset.k]=t.value;updPrev();return}
 });
 document.addEventListener('change',e=>{const t=e.target;
@@ -753,10 +839,10 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='hDay'){histDay=t.value;render();return}
  if(t.id==='esSel'){openEditSub(t.dataset.cid,t.value);return}
  if(t.id==='cAuto'){if(!guard()){t.checked=!t.checked;return}const c=S.customers[t.dataset.id];if(c){put('customers',{...c,autoRenew:t.checked});log('cust',`${c.name}: ${t.checked?'เปิด':'ปิด'}ต่อแพ็กเกจอัตโนมัติ`);toast(t.checked?'เปิดต่อแพ็กเกจอัตโนมัติ':'ปิดต่อแพ็กเกจอัตโนมัติ')}return}
- if(t.dataset.wpreset!==undefined&&t.value!==''){const p=S.settings.specials[num(t.value)],x=F.walkSp[num(t.dataset.wpreset)];if(p&&x)x.label=p.label;render();return}
- if(t.dataset.preset!==undefined&&t.value!==''){const p=S.settings.specials[num(t.value)],s=F.specials[num(t.dataset.preset)];if(p&&s){s.label=p.label;s.mult=String(num(p.mult))}render()}
+ if(t.dataset.con!==undefined||t.dataset.pon!==undefined){sdInit();const isC=t.dataset.con!==undefined,o=(isC?SD.counts:SD.prices).find(x=>x.id===(isC?t.dataset.con:t.dataset.pon));if(o)o.on=t.checked;const c=$('#sdDirty');if(c)c.innerHTML=sdDirty();return}
  if(t.dataset.f==='newPaid'){F.newPaid=t.checked;updPrev()}
 });
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('cg')){const m=num(d.dataset.g);if(d.open)openG.add(m);else openG.delete(m)}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on')){close();if(askRes){askRes(false);askRes=null}}});
 init();
 }
