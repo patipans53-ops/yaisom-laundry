@@ -69,6 +69,12 @@ details.cg[open]>summary::before{transform:rotate(90deg)}
 .prow input{padding:6px 4px;text-align:center;min-height:40px}
 .p-wash,.pw{border-color:#3b9be0!important;color:#3b9be0}.p-iron,.pi{border-color:#2f9e55!important;color:#2f9e55}.p-hard,.ph2{border-color:var(--red)!important;color:var(--red)}
 .prow input.p-wash,.prow input.p-iron,.prow input.p-hard{color:var(--ink)}
+input[type=date]{height:44px;line-height:normal}
+.dtw>input[type=date]{height:44px;min-height:44px;padding-top:0;padding-bottom:0}
+.dtw>input[type=date]::-webkit-date-and-time-value{min-height:0;line-height:normal}
+.racts{flex:1 1 100%;justify-content:flex-end;margin:6px 0 0}
+.cc h3{display:flex;justify-content:space-between;gap:8px;align-items:center}.cv{color:var(--mute);font-size:16px}
+.cdet{grid-column:1/-1;margin:0;border:1.5px solid var(--blue)}
 #updBar{position:fixed;left:0;right:0;bottom:0;z-index:40;border:0;border-radius:0;min-height:52px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--blue);color:#fff;font-weight:700;font-size:16px}
 #banner:not(:empty){background:color-mix(in srgb,var(--amber) 18%,var(--card));color:var(--ink);padding:10px max(4vw,14px);font-size:14px;border-bottom:1px solid var(--line)}
 main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 60px}
@@ -144,7 +150,7 @@ input[type=date]{min-width:0}
 <header class="top">
  <div class="row">
   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="3" width="40" height="42" rx="7" fill="#fff"/><rect x="9" y="8" width="8" height="4" rx="2" fill="#0b4fa8"/><circle cx="38" cy="10" r="2" fill="#ffd400"/><circle cx="24" cy="28" r="12" fill="#0b4fa8"/><circle cx="24" cy="28" r="8.5" fill="#6fb4ff"/><path d="M15.5 29c3-2.5 5.5 2.5 8.5 0s5.5 2.5 8.5 0v3a8.5 8.5 0 0 1-17 0z" fill="#fff" opacity=".85"/></svg>
-  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.5</div></div>
+  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.5.1</div></div>
   <div id="who" style="margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px"></div>
  </div>
  <nav id="nav">
@@ -224,7 +230,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const $=s=>document.querySelector(s);
 
 /* ---------- auto update: ทุกครั้งที่อัปไฟล์ใหม่ขึ้น GitHub ให้เพิ่มเลข APP_VER ---------- */
-const APP_VER='1.5';
+const APP_VER='1.5.1';
 (()=>{const sub=document.getElementById('shopSub');if(sub)sub.textContent='ระบบแพ็กเกจและบิลร้านซักรีด · Ver.'+APP_VER;
  if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
  const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
@@ -478,7 +484,7 @@ function vHome(){
  <label class="f" style="margin:0"><span>วันที่รับ</span><input type="date" id="inDate" value="${today()}"></label><button class="pri" data-act="inadd">+ รับผ้า</button></div></div>
  ${inWait.map(x=>`<div class="lrow irow"><span class="date">${thS(x.received)}</span><span class="grow"><b>${esc(x.custName)}</b><span class="chip">${x.type==='pkg'?'แพ็กเกจ':'รายชิ้น'}</span></span><div class="acts"><button class="pri" data-act="inready" data-id="${esc(x.id)}">งานเสร็จ</button><button class="dan" data-act="indel" data-id="${esc(x.id)}">ลบ</button></div></div>`).join('')||'<div class="empty">ยังไม่มีผ้าที่รับไว้</div>'}</div>
  <div class="card"><h2>งานรอส่งคืน</h2>
- ${inReady.map(x=>`<div class="need"><div class="lrow" style="border:0;padding:0"><span class="date">${thS(x.received)}</span><span class="grow"><b>${esc(x.custName)}</b> <span class="chip">${x.type==='pkg'?'แพ็กเกจ':'รายชิ้น'}</span><br><b class="r small">งานเสร็จแล้ว แต่ยังไม่ได้ออกบิล ต้องกรอกข้อมูลบิล</b></span><div class="acts"><button class="pri" style="background:var(--red);border-color:var(--red)" data-act="inbill" data-id="${esc(x.id)}">ออกบิล</button><button class="dan" data-act="indel" data-id="${esc(x.id)}">ลบ</button></div></div></div>`).join('')}
+ ${inReady.map(x=>`<div class="need"><div class="lrow" style="border:0;padding:0"><span class="date">${thS(x.received)}</span><span class="grow"><b>${esc(x.custName)}</b> <span class="chip">${x.type==='pkg'?'แพ็กเกจ':'รายชิ้น'}</span><br><b class="r small">งานเสร็จแล้ว แต่ยังไม่ได้ออกบิล ต้องกรอกข้อมูลบิล</b></span><div class="acts racts"><button data-act="inback" data-id="${esc(x.id)}">↩ ย้อนกลับ</button><button class="dan" data-act="indel" data-id="${esc(x.id)}">ลบ</button><button class="pri" style="background:var(--red);border-color:var(--red)" data-act="inbill" data-id="${esc(x.id)}">ออกบิล</button></div></div></div>`).join('')}
  ${pend.length||inReady.length?pend.map(b=>{const late=b.ret&&b.ret<t,isT=b.ret===t;return `<div class="lrow"><span class="date" style="color:${late?'var(--red)':isT?'var(--blue)':'inherit'}">${b.ret?thS(b.ret):'-'}${late?' (เลยกำหนด)':isT?' (วันนี้)':''}</span><span class="grow"><b>${esc(b.custName)}</b> <span class="mute small">· ${b.pieces} ชิ้น${b.hangers?` · ไม้แขวน ${b.hangers}`:''}</span></span><div class="acts">${b.type==='walk'?(b.paid?'<span class="chip ok" style="align-self:center">ชำระแล้ว</span>':`<button data-act="billpaid" data-id="${esc(b.id)}">ชำระเงินแล้ว</button>`):''}<button data-act="bill" data-id="${esc(b.id)}">ดูบิล</button><button class="dan" data-act="delbill" data-id="${esc(b.id)}">ลบ</button><button class="pri" data-act="done" data-id="${esc(b.id)}">ส่งคืนแล้ว</button></div></div>`}).join(''):`<div class="empty">ไม่มีงานค้าง</div>`}
  <div style="margin-top:14px"><button class="pri" data-view="new">+ ออกบิลใหม่</button></div></div></div>
  <div class="card"><h2>ต้องแจ้งลูกค้า</h2>${alerts.join('')||`<div class="empty">ยังไม่มีลูกค้าที่ต้องแจ้ง</div>`}</div></div>`;
@@ -546,12 +552,12 @@ function autoNoteOf(r){const s=r.bill&&r.bill.snap;if(!s||!s.overflow||!s.next)r
 function updPrev(){let r=buildBill(F);const an=r.bill.type==='pkg'?autoNoteOf(r):'';
  if(an!==F.autoNote){const cur=(F.note||'').trim();if(!cur||cur===F.autoNote){F.note=an;const ta=document.querySelector('textarea[data-f=note]');if(ta&&document.activeElement!==ta)ta.value=an;r=buildBill(F)}F.autoNote=an}$('#prev').innerHTML=receipt(r.bill);$('#msg').innerHTML=(r.err?`<div class="e">• ${esc(r.err)}</div>`:'')+(r.askRenew?`<label style="display:flex;gap:8px;align-items:center;min-height:44px;font-weight:600"><input type="checkbox" class="ck" data-f="forceRenew" ${F.forceRenew?'checked':''}> ต่อแพ็กเกจใหม่ให้สำหรับบิลนี้</label>`:'')+(r.warn?`<div class="w">• ${esc(r.warn)}</div>`:'')+(!r.err&&r.bill.type==='pkg'&&r.bill.snap.overflow?`<div class="w">• ผ้าเกินแพ็กเกจ ระบบจะเปิดแพ็กเกจใหม่ให้อัตโนมัติ (ค้างชำระจนกว่าจะกดรับเงิน) และใส่ข้อความในหมายเหตุให้แล้ว แก้ไขได้</div>`:'')}
 
-function custCard(c){const s=shownSub(c.id),stt=subState(s);const r=s?remOf(s):0;return `<button class="cc card ${selCust===c.id?'on':''}" data-act="cust" data-id="${esc(c.id)}"><h3>${esc(c.name)}</h3><div class="small mute">${s?`${esc(s.name)} · ${esc(s.service)}`:'ไม่มีแพ็กเกจ'} <span class="chip ${stt.k}">${stt.t}</span>${c.autoRenew===false?' <span class="chip amb">ไม่ต่ออัตโนมัติ</span>':''}</div>${s?`<div class="meter"><i style="width:${Math.max(0,Math.min(100,(s.cap-r)/s.cap*100))}%"></i></div><div class="small">เหลือ <b>${Math.max(0,r)}</b>/${s.cap} ชิ้น · ถึง ${thS(endOf(s))}</div>`:''}</button>`}
+function custCard(c){const s=shownSub(c.id),stt=subState(s);const r=s?remOf(s):0;return `<button class="cc card ${selCust===c.id?'on':''}" data-act="cust" data-id="${esc(c.id)}"><h3><span>${esc(c.name)}</span><span class="cv" aria-hidden="true">${selCust===c.id?'▴':'▾'}</span></h3><div class="small mute">${s?`${esc(s.name)} · ${esc(s.service)}`:'ไม่มีแพ็กเกจ'} <span class="chip ${stt.k}">${stt.t}</span>${c.autoRenew===false?' <span class="chip amb">ไม่ต่ออัตโนมัติ</span>':''}</div>${s?`<div class="meter"><i style="width:${Math.max(0,Math.min(100,(s.cap-r)/s.cap*100))}%"></i></div><div class="small">เหลือ <b>${Math.max(0,r)}</b>/${s.cap} ชิ้น · ถึง ${thS(endOf(s))}</div>`:''}</button>`}
 function vCust(){
  const q=custQ.trim().toLowerCase(),list=custList().filter(c=>!q||String(c.name).toLowerCase().includes(q)||String(c.phone||'').includes(q));
  let det='';const c=S.customers[selCust];
  if(c){const subs=subsOf(c.id).reverse(),bills=billsOf(c.id);
-  det=`<div class="card" style="margin-bottom:20px"><div class="lrow" style="border:0;padding-top:0"><h2 class="grow" style="margin:0">${esc(c.name)}</h2><button class="pri" data-act="newfor" data-name="${esc(c.name)}">+ ออกบิลให้ลูกค้านี้</button></div>
+  det=`<div class="card cdet">
   <div class="two"><label class="f"><span>เบอร์โทร</span><input id="cPhone" value="${esc(c.phone||'')}" inputmode="tel"></label><label class="f"><span>หมายเหตุลูกค้า</span><input id="cNote" value="${esc(c.note||'')}"></label></div>
   <label style="display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;margin-bottom:8px"><input type="checkbox" class="ck" id="cAuto" data-id="${esc(c.id)}" ${c.autoRenew!==false?'checked':''}> ต่อแพ็กเกจอัตโนมัติ เมื่อผ้าเกินแพ็กเกจ</label>
   <div class="acts"><button data-act="savecust" data-id="${esc(c.id)}">บันทึกข้อมูลลูกค้า</button><button class="dan" data-act="custdel" data-id="${esc(c.id)}">ลบลูกค้า</button></div>
@@ -560,8 +566,8 @@ function vCust(){
   <div class="sp" style="margin-top:12px"><b>ขายแพ็กเกจใหม่ (ไม่ต้องออกบิล)</b><div class="two"><label class="f"><span>แพ็กเกจ</span><select id="nsPkg">${S.settings.packages.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.service)} ${num(p.cap)} ชิ้น</option>`).join('')}</select></label><label class="f"><span>วันเริ่ม</span><input type="date" id="nsStart" value="${today()}"></label></div>
   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="nsPaid" checked style="width:22px;min-height:22px"> ชำระแล้ว</label><label class="f" style="margin:0;flex:0 1 180px"><span>วันที่ชำระ</span><input type="date" id="nsPaidAt" value="${today()}"></label></div><button data-act="opensub" data-id="${esc(c.id)}">เปิดแพ็กเกจ</button></div>
   <h3 style="margin:20px 0 6px">บิล (${bills.length})</h3>${bills.map(b=>`<div class="lrow"><span class="date">${thS(b.received)}</span><span class="grow">${b.type==='walk'?`รายชิ้น · ${money(b.walk.total)} บาท`:`ใช้ ${b.pieces} ชิ้น · สะสม ${b.snap.accum}`} <span class="chip ${b.status==='done'?'ok':'amb'}">${b.status==='done'?'ส่งคืนแล้ว':'รอส่งคืน'}</span></span><button data-act="bill" data-id="${esc(b.id)}">ดูบิล</button></div>`).join('')||'<div class="mute">ยังไม่มีบิล</div>'}</div>${isAdmin&&subs.length?`<button class="fab pri" data-act="editsub" data-id="${esc(c.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>แก้ไขแพ็กเกจ</button>`:''}`}
- return det+`<div class="card"><div class="lrow" style="border:0;padding-top:0"><h2 class="grow" style="margin:0">ลูกค้าทั้งหมด (${custList().length})</h2><button class="pri" data-act="custadd">+ เพิ่มลูกค้า</button><input data-q="c" value="${esc(custQ)}" placeholder="ค้นหาชื่อ / บ้านเลขที่ / เบอร์" style="max-width:300px"></div>
- <div class="clist">${list.map(custCard).join('')||`<div class="empty">ยังไม่มีลูกค้า — ลูกค้าจะถูกสร้างเมื่อออกบิลแรก${isOwner?`<br><br><button class="pri" data-act="seed">นำเข้ารายชื่อลูกค้าเดิม 6 ราย</button>`:''}</div>`}</div></div>`;
+ return `<div class="card"><div class="lrow" style="border:0;padding-top:0"><h2 class="grow" style="margin:0">ลูกค้าทั้งหมด (${custList().length})</h2><button class="pri" data-act="custadd">+ เพิ่มลูกค้า</button><input data-q="c" value="${esc(custQ)}" placeholder="ค้นหาชื่อ / บ้านเลขที่ / เบอร์" style="max-width:300px"></div>
+ <div class="clist">${list.map(x=>custCard(x)+(x.id===selCust?det:'')).join('')||`<div class="empty">ยังไม่มีลูกค้า — ลูกค้าจะถูกสร้างเมื่อออกบิลแรก${isOwner?`<br><br><button class="pri" data-act="seed">นำเข้ารายชื่อลูกค้าเดิม 6 ราย</button>`:''}</div>`}</div></div>`;
 }
 
 function vBills(){
@@ -739,7 +745,7 @@ document.addEventListener('click',async e=>{
  if(act==='delbill'){if(!guard())return;const b=S.bills[id];if(!b)return;const later=b.type==='pkg'&&billsOf(b.customerId).some(x=>x.type==='pkg'&&num(x.createdAt)>num(b.createdAt));
   if(!await ask(`ลบบิลเลขที่ ${String(b.no).padStart(5,'0')} ของ ${b.custName}?`,'ลบบิล',[b.type==='pkg'?`ชิ้นที่ใช้ ${b.pieces} ชิ้นจะคืนกลับเข้าแพ็กเกจ`:`ยอด ${money(b.walk.total)} บาท`,...(later?['ลูกค้ารายนี้มีบิลใหม่กว่านี้ ยอดสะสมที่พิมพ์ในบิลใหม่จะไม่เปลี่ยนตาม (ยอดคงเหลือจริงในระบบถูกต้อง)']:[]),'ลบแล้วกู้คืนไม่ได้']))return;close();
   await del('bills',id);log('del',`ลบบิล ${String(b.no).padStart(5,'0')} · ${b.custName} · ${b.pieces} ชิ้น`);for(const sid of b.createdSubs||[]){const s=S.subs[sid];if(s&&usedOf(s)===0)await del('subs',sid)}toast('ลบบิลแล้ว');return}
- if(act==='cust'){selCust=id;view='customers';close();render();window.scrollTo(0,0);return}
+ if(act==='cust'){const tog=view==='customers'&&selCust===id;selCust=tog?'':id;view='customers';close();render();if(!tog){const el=document.querySelector(`.cc[data-id="${CSS.escape(id)}"]`);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})}return}
  if(act==='newfor'){F=newF();F.custName=a.dataset.name;view='new';render();window.scrollTo(0,0);return}
  if(act==='savecust'){if(!guard())return;const c=S.customers[id];await put('customers',{...c,phone:$('#cPhone').value.trim(),note:$('#cNote').value.trim()});log('cust',`แก้ข้อมูลลูกค้า ${c.name}`);toast('บันทึกแล้ว');return}
  if(act==='paid'){if(!guard())return;const s=S.subs[id];const cn=(S.customers[s.customerId]||{}).name||'';
@@ -757,6 +763,7 @@ document.addEventListener('click',async e=>{
   else{const n=($('#inName').value||'').trim();if(!n)return toast('ใส่ชื่อลูกค้า');const c=findCust(n);o={type:'walk',customerId:c?c.id:'',custName:n}}
   o={...o,id:uid('i'),received:dt,status:'in',u:meName(),createdAt:Date.now()};await put('intake',o);log('bill',`รับผ้า ${o.custName} (${o.type==='pkg'?'แพ็กเกจ':'รายชิ้น'}) วันที่ ${thS(dt)}`);toast('บันทึกการรับผ้าแล้ว');render();return}
  if(act==='inready'){if(!guard())return;const x=S.intake[id];if(!x)return;await put('intake',{...x,status:'ready',readyAt:Date.now()});log('bill',`งานเสร็จ ${x.custName} — รอออกบิล`);toast('ย้ายไปงานรอส่งคืนแล้ว กรุณาออกบิล');return}
+ if(act==='inback'){if(!guard())return;const x=S.intake[id];if(!x)return;const o={...x,status:'in'};delete o.readyAt;await put('intake',o);log('bill',`ย้อนกลับ ${x.custName} ไปที่รับผ้า`);toast('ย้อนกลับไปที่รับผ้าแล้ว');return}
  if(act==='indel'){if(!guard())return;const x=S.intake[id];if(!x)return;if(!await ask(`ลบรายการรับผ้าของ ${x.custName}?`,'ลบ',[`รับวันที่ ${thS(x.received)} · ${x.type==='pkg'?'แพ็กเกจ':'รายชิ้น'}`,'ลบแล้วกู้คืนไม่ได้']))return;await del('intake',id);log('del',`ลบรายการรับผ้า ${x.custName} (${thS(x.received)})`);return}
  if(act==='inbill'){const x=S.intake[id];if(!x)return;F=newF();F.type=x.type;F.custName=x.custName;F.received=x.received;F.ret=addDays(x.received,2)<today()?today():addDays(x.received,2);F.intakeId=id;view='new';render();window.scrollTo(0,0);return}
  if(act==='gocustadd'){e.preventDefault();view='customers';render();openCustForm();return}
