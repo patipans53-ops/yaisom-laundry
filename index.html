@@ -164,7 +164,7 @@ input[type=date]{min-width:0}
 <header class="top">
  <div class="row">
   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="3" width="40" height="42" rx="7" fill="#fff"/><rect x="9" y="8" width="8" height="4" rx="2" fill="#0b4fa8"/><circle cx="38" cy="10" r="2" fill="#ffd400"/><circle cx="24" cy="28" r="12" fill="#0b4fa8"/><circle cx="24" cy="28" r="8.5" fill="#6fb4ff"/><path d="M15.5 29c3-2.5 5.5 2.5 8.5 0s5.5 2.5 8.5 0v3a8.5 8.5 0 0 1-17 0z" fill="#fff" opacity=".85"/></svg>
-  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.5.6</div></div>
+  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.5.8</div></div>
   <div id="who" style="margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px"></div>
  </div>
  <nav id="nav">
@@ -245,7 +245,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const $=s=>document.querySelector(s);
 
 /* ---------- auto update: ทุกครั้งที่อัปไฟล์ใหม่ขึ้น GitHub ให้เพิ่มเลข APP_VER ---------- */
-const APP_VER='1.5.6';
+const APP_VER='1.5.8';
 (()=>{const sub=document.getElementById('shopSub');if(sub)sub.textContent='ระบบแพ็กเกจและบิลร้านซักรีด · Ver.'+APP_VER;
  if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
  const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
@@ -305,7 +305,7 @@ function fail(e){const c=e&&e.code;if(c==='permission-denied')toast('ไม่�
 // Firestore applies writes locally at once and syncs when online, so we never wait for the server
 function put(col,o){S[col][o.id]=o;refresh();FB.set(col,o.id,o).catch(fail);return Promise.resolve()}
 function del(col,id){delete S[col][id];refresh();FB.del(col,id).catch(fail);return Promise.resolve()}
-function putSettings(x){S.settings=x;refresh();FB.setPath('config/settings',x).catch(fail);return Promise.resolve()}
+function putSettings(x){x=clone(x);S.settings=x;refresh();try{FB.setPath('config/settings',x).catch(e=>{toast('บันทึกการตั้งค่าไม่สำเร็จ'+(e&&e.code==='permission-denied'?' (ไม่มีสิทธิ์)':'')+' — '+String(e&&(e.code||e.message)||e).slice(0,80))})}catch(e){toast('บันทึกการตั้งค่าไม่สำเร็จ — '+String(e&&e.message||e).slice(0,80))}return Promise.resolve()}
 const setBanner=t=>{$('#banner').textContent=t};
 let logQ=Promise.resolve(),pruned=false;
 function log(k,x){logQ=logQ.then(async()=>{const d=today(),cur=S.logs[d]||{id:d,date:d,entries:[]};const doc={id:d,date:d,entries:[...(cur.entries||[]),{t:Date.now(),k,x,u:meName()}].slice(-1500)};await put('logs',doc)}).catch(()=>{})}
@@ -437,7 +437,7 @@ function receipt(b){
  if(b.type==='walk'){
   h+=`<table class="rt"><tr><th>ลำดับ</th><th>รายการ</th><th>จำนวน(ชิ้น)</th><th>ราคา/หน่วย</th><th>รวม(บาท)</th></tr>`+
   (b.walk.lines.length?b.walk.lines.map((l,i)=>`<tr><td class="c">${i+1}</td><td>${esc(l.label)}${svcPub(l)?` <small style="color:#555">(${svcPub(l)})</small>`:''}${l.note?`<br><small style="color:#555">หมายเหตุ: ${esc(l.note)}</small>`:''}</td><td class="c"><i>${l.qty}</i></td><td class="c">${money(l.price)}</td><td class="c"><i>${money(l.amount)}</i></td></tr>`).join(''):`<tr><td colspan="5" class="c" style="color:#777">ยังไม่มีรายการ</td></tr>`)+
-  `<tr class="tot"><td colspan="2" class="c">รวมทั้งสิ้น</td><td class="c">${b.pieces}</td><td></td><td class="c y">${money(b.walk.total)}</td></tr></table><div class="rr" style="justify-content:flex-end"><b class="${b.paid?'':'red'}" style="color:${b.paid?'#11804a':''}">${b.paid?'ชำระเงินแล้ว':'ยังไม่ชำระเงิน'}</b></div>`;
+  `<tr class="tot"><td colspan="2" class="c">รวมทั้งสิ้น</td><td class="c">${b.pieces}</td><td></td><td class="c y">${money(b.walk.total)}</td></tr></table>`;
  }else{
   const s=b.snap;
   h+=`<table class="rt"><tr><th>รายการ</th><th>แพ็กเกจ</th><th>จำนวน(ชิ้น)</th></tr>
@@ -446,8 +446,7 @@ function receipt(b){
   const bd=b.lines.length?b.lines.map(l=>`<div>${bdLine(l)}${l.note?`<small>หมายเหตุ: ${esc(l.note)}</small>`:''}</div>`).join('')+(b.lines.length>1||b.lines[0].mult!==1?`<div>รวม ${b.pieces} ชิ้น</div>`:''):'';
   const ov=s&&s.overflow;
   h+=`<div class="rb"><div class="l"><div>ยอดใช้ <i>${b.pieces||''}</i> ชิ้น</div><div>ยอดสะสม <i>${s?(ov&&s.prevUsed?`${s.prevUsed}+${b.pieces} = ${s.accum}`:s.accum):''}</i> ชิ้น</div><div>ยอดคงเหลือ <i>${s&&!ov?(s.remain>0?s.remain:'-'):''}</i> ชิ้น</div></div><div class="bd">${bd}</div>`;
-  if(s&&s.opened)h+=`<div class="ovf">เปิดแพ็กเกจใหม่ ${money(s.opened.price)} บาท ${s.opened.paid?'(ชำระแล้ว)':'<span class="red">(ค้างชำระ)</span>'}</div>`;
-  if(s&&s.unpaid)h+=`<div class="ovf red">ค้างชำระค่าแพ็กเกจใหม่ ${money(s.unpaid)} บาท</div>`;
+  if(s&&s.opened)h+=`<div class="ovf">เปิดแพ็กเกจใหม่ ${money(s.opened.price)} บาท</div>`;
   h+=`</div>`;
  }
  if(b.note)h+=`<div class="rnote">หมายเหตุ: ${esc(b.note)}</div>`;
@@ -736,7 +735,8 @@ function openCustForm(){modal(`<h2 style="font-size:22px;margin-bottom:12px">เ
  <div class="acts"><button data-act="close">ยกเลิก</button><button class="pri" data-act="custaddsave">เพิ่มลูกค้า</button></div>`);setTimeout(()=>{const i=$('#ncName');if(i)i.focus()},50)}
 function openBill(id){const b=S.bills[id];if(!b)return;
  const latest=b.type==='walk'||!billsOf(b.customerId).some(x=>x.type==='pkg'&&num(x.createdAt)>num(b.createdAt));
- modal(receipt(b)+`<p class="small mute" style="margin:10px 0 0">ส่งให้ลูกค้า: กด "บันทึกรูป" เก็บรูปบิลลงเครื่อง แล้วส่งใน LINE</p><div class="brow">${latest?`<button class="dan" data-act="delbill" data-id="${esc(b.id)}">ลบบิล</button>`:''}${b.type==='walk'?`<button data-act="billpaid" data-id="${esc(b.id)}" class="${b.paid?'':'dan'}">${b.paid?'ยกเลิกชำระ':'ชำระแล้ว'}</button>`:''}<button data-act="saveimg" data-id="${esc(b.id)}">บันทึกรูป</button><button data-act="done" data-id="${esc(b.id)}">${b.status==='done'?'ยกเลิกส่งคืน':'ส่งคืนแล้ว'}</button><button class="pri" data-act="close">ปิด</button></div>`)}
+ const s=b.snap,pay=b.type==='walk'?(b.paid?`<b style="color:var(--green)">ชำระแล้ว</b>${b.paidAt?` (${thS(b.paidAt)})`:''}`:'<b style="color:var(--red)">ยังไม่ชำระ</b>'):[s&&s.opened?`เปิดแพ็กเกจใหม่ ${money(s.opened.price)} บาท · ${s.opened.paid?'<b style="color:var(--green)">ชำระแล้ว</b>':'<b style="color:var(--red)">ค้างชำระ</b>'}`:'',s&&s.unpaid?`<b style="color:var(--red)">ค้างชำระค่าแพ็กเกจใหม่ ${money(s.unpaid)} บาท</b>`:''].filter(Boolean).join('<br>');
+ modal(receipt(b)+`${pay?`<div class="info" style="margin:10px 0 0">สถานะชำระเงิน (แสดงในแอปเท่านั้น): ${pay}</div>`:''}<p class="small mute" style="margin:10px 0 0">ส่งให้ลูกค้า: กด "บันทึกรูป" เก็บรูปบิลลงเครื่อง แล้วส่งใน LINE</p><div class="brow">${latest?`<button class="dan" data-act="delbill" data-id="${esc(b.id)}">ลบบิล</button>`:''}${b.type==='walk'?`<button data-act="billpaid" data-id="${esc(b.id)}" class="${b.paid?'':'dan'}">${b.paid?'ยกเลิกชำระ':'ชำระแล้ว'}</button>`:''}<button data-act="saveimg" data-id="${esc(b.id)}">บันทึกรูป</button><button data-act="done" data-id="${esc(b.id)}">${b.status==='done'?'ยกเลิกส่งคืน':'ส่งคืนแล้ว'}</button><button class="pri" data-act="close">ปิด</button></div>`)}
 
 let h2cP=null;const loadH2C=()=>h2cP||(h2cP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=()=>res(window.html2canvas);sc.onerror=()=>{h2cP=null;rej(new Error('load'))};document.head.appendChild(sc)}));
 async function saveBillImg(id){const b=S.bills[id];if(!b)return;toast('กำลังสร้างรูปบิล…');
@@ -793,8 +793,7 @@ document.addEventListener('click',async e=>{
  if(act==='bill')return openBill(id);
  if(act==='editbill'){const b=S.bills[id];if(!b)return;const no=String(b.no).padStart(5,'0');
   modal(`<h2 style="font-size:22px;margin-bottom:4px">แก้ไขบิล ${no}</h2><p class="small mute" style="margin:0 0 14px">${esc(b.custName)} · ${b.type==='walk'?`รายชิ้น ${money(b.walk.total)} บาท`:`แพ็กเกจ ${b.pieces} ชิ้น`}</p><div class="brow"><button class="pri" data-act="editgo" data-id="${esc(b.id)}">แก้ไขรายการ</button><button class="bred" data-act="delbill" data-id="${esc(b.id)}">ลบบิล</button><button data-act="close">ยกเลิก</button></div>`);return}
- if(act==='editgo'){if(!guard())return;const b=S.bills[id];if(!b)return;if(laterPkg(b))return toast('แก้ได้เฉพาะบิลล่าสุดของลูกค้ารายนี้ (มีบิลแพ็กเกจใหม่กว่า)');
-  if(!await ask(`แก้ไขบิล ${String(b.no).padStart(5,'0')}?`,'แก้ไข',[`${b.custName}`,'ระบบจะเปิดบิลนี้ในหน้าออกบิล แก้แล้วกด "บันทึกการแก้ไข"']))return;close();F=billToF(b);view='new';render();window.scrollTo(0,0);return}
+ if(act==='editgo'){if(!guard())return;const b=S.bills[id];if(!b)return;if(laterPkg(b))return toast('แก้ได้เฉพาะบิลล่าสุดของลูกค้ารายนี้ (มีบิลแพ็กเกจใหม่กว่า)');close();F=billToF(b);view='new';render();window.scrollTo(0,0);return}
  if(act==='done'){if(!guard())return;const b=S.bills[id];if(!b)return;await put('bills',{...b,status:b.status==='done'?'in':'done'});log('ret',`บิล ${String(b.no).padStart(5,'0')} · ${b.custName} · ${b.status==='done'?'เปลี่ยนกลับเป็นรอส่งคืน':'ส่งคืนผ้าแล้ว'}`);if($('#ov').classList.contains('on'))openBill(id);toast(b.status==='done'?'กลับเป็นรอส่งคืน':'ส่งคืนแล้ว');return}
  if(act==='chn'){chartN=num(a.dataset.n)||6;render();return}
  if(act==='copy'){try{await navigator.clipboard.writeText(billText(S.bills[id]));toast('คัดลอกแล้ว วางใน LINE ได้เลย')}catch(err){toast('คัดลอกไม่ได้ ให้แคปหน้าจอแทน')}return}
