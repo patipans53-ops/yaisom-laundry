@@ -92,6 +92,8 @@ input[type=date]{height:44px;line-height:normal}
 .gname{min-width:0;flex:1;min-height:40px;padding:6px 8px;font-weight:700}.gname.sel{border-color:var(--red)!important;color:var(--red)}
 .gdel{color:var(--red)}.gdel.sel{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}
 .wgh .cgs{white-space:nowrap}.wgh{display:flex;justify-content:space-between;gap:8px;align-items:center}.wgrp{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;padding:4px 12px 0}
+.exrow{display:flex;width:100%;gap:10px;align-items:center;text-align:start;border:0;border-bottom:1px dashed var(--line);border-radius:0;background:transparent;padding:10px 4px;min-height:48px;font-weight:400}
+.exrow b{white-space:nowrap;margin-left:auto}.exrow .grow{flex:1;min-width:0;overflow-wrap:anywhere}.exrow .date{flex:none}.exrow.sel{background:color-mix(in srgb,var(--red) 10%,var(--card));box-shadow:inset 3px 0 0 var(--red)}
 #updBar{position:fixed;left:0;right:0;bottom:0;z-index:40;border:0;border-radius:0;min-height:52px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--blue);color:#fff;font-weight:700;font-size:16px}
 #banner:not(:empty){background:color-mix(in srgb,var(--amber) 18%,var(--card));color:var(--ink);padding:10px max(4vw,14px);font-size:14px;border-bottom:1px solid var(--line)}
 main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 60px}
@@ -167,7 +169,7 @@ input[type=date]{min-width:0}
 <header class="top">
  <div class="row">
   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="3" width="40" height="42" rx="7" fill="#fff"/><rect x="9" y="8" width="8" height="4" rx="2" fill="#0b4fa8"/><circle cx="38" cy="10" r="2" fill="#ffd400"/><circle cx="24" cy="28" r="12" fill="#0b4fa8"/><circle cx="24" cy="28" r="8.5" fill="#6fb4ff"/><path d="M15.5 29c3-2.5 5.5 2.5 8.5 0s5.5 2.5 8.5 0v3a8.5 8.5 0 0 1-17 0z" fill="#fff" opacity=".85"/></svg>
-  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.6.2</div></div>
+  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.6.3</div></div>
   <div id="who" style="margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px"></div>
  </div>
  <nav id="nav">
@@ -243,7 +245,7 @@ const fmtD=el=>{const w=el.parentNode;if(!w||!w.classList||!w.classList.contains
 const wrapD=root=>root.querySelectorAll('input[type=date]').forEach(el=>{if(!el.parentNode.classList.contains('dtw')){const w=document.createElement('span');w.className='dtw';el.before(w);w.append(el,document.createElement('i'))}fmtD(el)});
 new MutationObserver(()=>wrapD(document.body)).observe(document.body,{childList:true,subtree:true});
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.type==='date')fmtD(e.target)},true));
-const dot=s=>{if(!s)return'';const d=parse(s);return d.getDate()+'/'+TH_M[d.getMonth()]+'/'+yy(d)};
+const dot=s=>{if(!s)return'';const d=parse(s);return d.getDate()+'/'+(d.getMonth()+1)+'/'+yy(d)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const n=Number(v);return isFinite(n)?n:0};
 const money=n=>num(n).toLocaleString('th-TH');
@@ -251,7 +253,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const $=s=>document.querySelector(s);
 
 /* ---------- auto update: ทุกครั้งที่อัปไฟล์ใหม่ขึ้น GitHub ให้เพิ่มเลข APP_VER ---------- */
-const APP_VER='1.6.2';
+const APP_VER='1.6.3';
 (()=>{const sub=document.getElementById('shopSub');if(sub)sub.textContent='ระบบแพ็กเกจและบิลร้านซักรีด · Ver.'+APP_VER;
  if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
  const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
@@ -501,6 +503,7 @@ function vHome(){
  const pend=Object.values(S.bills).filter(b=>b.status!=='done').sort((a,b)=>String(a.ret||'9').localeCompare(String(b.ret||'9')));
  const ins=Object.values(S.intake).sort((a,b)=>String(a.received).localeCompare(String(b.received))||num(a.createdAt)-num(b.createdAt));
  const inWait=ins.filter(x=>x.status!=='ready'),inReady=ins.filter(x=>x.status==='ready');
+ const doneL=Object.values(S.bills).filter(b=>b.status==='done').sort((a,b)=>String(b.returnedAt||b.ret||b.received).localeCompare(String(a.returnedAt||a.ret||a.received))||num(b.doneAt)-num(a.doneAt)).slice(0,3);
  const mon=t.slice(0,7);
  const sales=incomeItems(mon).reduce((x,r)=>x+r.a,0);
  const alerts=[];
@@ -509,13 +512,10 @@ function vHome(){
   else{const e=endOf(s);if(t>e&&diff(e,t)<=14)r.push(`<span class="chip red">หมดอายุแล้ว ${thS(e)}</span>`);else if(remOf(s)<=0&&t<=e)r.push(`<span class="chip red">ใช้ครบแล้ว</span>`)}
   if(subsOf(c.id).some(x=>!x.paid))r.push(`<span class="chip red">ค้างชำระ</span>`);
   if(r.length)alerts.push(`<div class="lrow"><b class="grow">${esc(c.name)}</b>${r.join(' ')}<button data-act="cust" data-id="${esc(c.id)}">ดูลูกค้า</button></div>`)});
- return `<div class="g3" style="margin-bottom:20px">
+ return `<div class="g3" style="margin-bottom:20px;grid-template-columns:repeat(2,minmax(0,1fr))">
  <div class="kpi"><b>${inWait.length}</b><span>รับผ้า (กำลังทำ)</span></div>
  <div class="kpi"><b>${pend.length+inReady.length}</b><span>งานรอส่งคืน</span></div>
- <div class="kpi"><b>${act.length}</b><span>ลูกค้าแพ็กเกจที่ใช้งานอยู่</span></div>
- <div class="kpi"><b>${soon.length+low.length}</b><span>ใกล้หมดอายุ / ชิ้นเหลือน้อย</span></div>
- <div class="kpi"><b>${unpaid.length}</b><span>แพ็กเกจค้างชำระ ${unpaid.length?`(${money(unpaid.reduce((x,s)=>x+num(s.price),0))} บาท)`:''}</span></div>
- ${isOwner?`<div class="kpi"><b>${money(sales)}</b><span>รายรับเดือนนี้ (ชำระแล้ว, บาท)</span></div>`:''}</div>
+</div>
  <div class="g2"><div><div class="card" style="margin-bottom:20px"><h2>รับผ้า</h2>
  <div id="inForm"><div class="seg" style="max-width:320px;margin-bottom:10px"><button data-act="ht" data-k="pkg" class="${homeT==='pkg'?'on':''}">ลูกค้าแพ็กเกจ</button><button data-act="ht" data-k="walk" class="${homeT==='walk'?'on':''}">รายชิ้น</button></div>
  <div class="inform">${homeT==='pkg'?`<label class="f" style="margin:0"><span>ลูกค้า</span><select id="inCust"><option value="">เลือกลูกค้า</option>${custPkg().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>`:`<div class="inw"><label class="f" style="margin:0"><span>เลือกลูกค้ารายชิ้น</span><select id="inWalk"><option value="">เลือกลูกค้า</option>${custWalk().map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}</select></label><label class="f" style="margin:0"><span>หรือพิมพ์ชื่อ</span><input id="inName" placeholder="ลูกค้าใหม่"></label></div>`}
@@ -524,7 +524,10 @@ function vHome(){
  <div class="card"><h2>งานรอส่งคืน</h2>
  ${inReady.map(x=>`<div class="need"><div class="lrow" style="border:0;padding:0"><span class="date">${thS(x.received)}</span><span class="grow"><b>${esc(x.custName)}</b> <span class="chip">${x.type==='pkg'?'แพ็กเกจ':'รายชิ้น'}</span><br><b class="r small">งานเสร็จแล้ว แต่ยังไม่ได้ออกบิล ต้องกรอกข้อมูลบิล</b></span><div class="acts racts"><button data-act="inback" data-id="${esc(x.id)}">↩ ย้อนกลับ</button><button class="dan" data-act="indel" data-id="${esc(x.id)}">ลบ</button><button class="pri" style="background:var(--red);border-color:var(--red)" data-act="inbill" data-id="${esc(x.id)}">ออกบิล</button></div></div></div>`).join('')}
  ${pend.length||inReady.length?pend.map(b=>{const late=b.ret&&b.ret<t,isT=b.ret===t;return `<div class="pr"><div class="lrow" style="border:0;padding:0"><span class="date" style="color:${late?'var(--red)':isT?'var(--blue)':'inherit'}">${b.ret?thS(b.ret):'-'}${late?' (เลยกำหนด)':isT?' (วันนี้)':''}</span><span class="grow"><b>${esc(b.custName)}</b> <span class="mute small">· ${b.pieces} ชิ้น${b.hangers?` · ไม้แขวน ${b.hangers}`:''}</span></span></div><div class="brow"><button data-act="bill" data-id="${esc(b.id)}">ดูบิล</button><button data-act="editbill" data-id="${esc(b.id)}">แก้ไข</button>${b.type==='walk'?`<button data-act="billpaid" data-id="${esc(b.id)}" class="${b.paid?'bgrn':'bred'}">${b.paid?'✓ ชำระแล้ว':'ชำระแล้ว'}</button>`:''}<button class="bred" data-act="done" data-id="${esc(b.id)}">ส่งคืน</button></div></div>`}).join(''):`<div class="empty">ไม่มีงานค้าง</div>`}
- <div style="margin-top:14px"><button class="pri" data-view="new">+ ออกบิลใหม่</button></div></div></div>
+ <div style="margin-top:14px"><button class="pri" data-view="new">+ ออกบิลใหม่</button></div></div>
+ <div class="card" style="margin-top:20px"><h2>ส่งสำเร็จ <span class="mute small" style="font-weight:400">· 3 งานล่าสุด</span></h2>
+ ${doneL.map(b=>`<div class="pr"><div class="lrow" style="border:0;padding:0"><span class="date">${b.returnedAt?thS(b.returnedAt):'-'}</span><span class="grow"><b>${esc(b.custName)}</b> <span class="mute small">· ${b.pieces} ชิ้น</span></span></div><div class="brow"><button data-act="bill" data-id="${esc(b.id)}">ดูบิล</button>${isAdmin?`<button data-act="done" data-id="${esc(b.id)}">↩ ย้อนกลับ</button>`:''}</div></div>`).join('')||'<div class="empty">ยังไม่มีงานที่ส่งคืน</div>'}
+ <div style="margin-top:10px"><button data-view="bills">ดูประวัติบิลทั้งหมด</button></div></div></div>
  <div class="card"><h2>ต้องแจ้งลูกค้า</h2>${alerts.join('')||`<div class="empty">ยังไม่มีลูกค้าที่ต้องแจ้ง</div>`}</div></div>`;
 }
 
@@ -704,10 +707,10 @@ function vMoney(){
  <div class="g2"><div class="card"><h2>รายรับ (${inc.length} รายการ)</h2>${inc.map(r=>`<div class="lrow"><span class="date">${thS(r.d)}</span><span class="grow">${esc(r.x)}</span><b>${money(r.a)} ฿</b></div>`).join('')||'<div class="empty">ยังไม่มีรายรับที่ชำระแล้วในเดือนนี้</div>'}
  <p class="small mute">นับจากแพ็กเกจที่กด "ชำระแล้ว" และบิลรายชิ้นที่ชำระแล้ว ตามวันที่รับเงิน</p></div>
  <div class="card"><h2>รายจ่าย</h2><div id="expForm" class="sp" style="margin-top:0"><div class="two"><label class="f"><span>วันที่</span><input type="date" id="exDate" value="${defD}"></label><label class="f"><span>จำนวนเงิน (บาท)</span><input id="exAmt" inputmode="decimal" placeholder="0"></label></div>
- <label class="f"><span>รายการ</span><input id="exLabel" placeholder="เช่น ค่าน้ำยาซักผ้า, ค่าไฟ, ค่าแรง"></label><button class="pri" data-act="addexp">+ เพิ่มค่าใช้จ่าย</button></div>
- ${ex.map(e=>`<div class="lrow"><span class="date">${thS(e.date)}</span><span class="grow">${esc(e.label)}${e.u?` <span class="mute small">· ${esc(e.u)}</span>`:''}</span><b>${money(e.amount)} ฿</b><button class="dan" data-act="delexp" data-id="${esc(e.id)}">ลบ</button></div>`).join('')||'<div class="empty">ยังไม่มีค่าใช้จ่ายในเดือนนี้</div>'}</div></div>`;
+ <label class="f"><span>รายการ</span><input id="exLabel" placeholder="เช่น ค่าน้ำยาซักผ้า, ค่าไฟ, ค่าแรง"></label><div class="acts" style="margin:0;justify-content:flex-start"><button class="pri" data-act="addexp">+ เพิ่มค่าใช้จ่าย</button><button class="dan" data-act="delexps" ${selEx.filter(i=>S.expenses[i]).length?'':'disabled'}>ลบที่เลือก${selEx.filter(i=>S.expenses[i]).length?` (${selEx.filter(i=>S.expenses[i]).length})`:''}</button></div>${ex.length?'<p class="small mute" style="margin:8px 0 4px">แตะรายการเพื่อเลือก แล้วกด "ลบที่เลือก"</p>':''}</div>
+ ${ex.map(e=>`<button type="button" class="exrow ${selEx.includes(e.id)?'sel':''}" data-act="exsel" data-id="${esc(e.id)}"><span class="date">${thS(e.date)}</span><span class="grow">${esc(e.label)}${e.u?` <span class="mute small">· ${esc(e.u)}</span>`:''}</span><b>${money(e.amount)} ฿</b></button>`).join('')||'<div class="empty">ยังไม่มีค่าใช้จ่ายในเดือนนี้</div>'}</div></div>`;
 }
-let chartRO=null,chartN=6;
+let chartRO=null,chartN=6,selEx=[];
 function drawChart(){const svg=$('#chart');if(!svg)return;
  const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const N=chartN,ms=[...Array(N)].map((_,i)=>monAdd(monSel,i-N+1));
   const d=ms.map(m=>{const i=sumA(incomeItems(m),'a'),e=sumA(expItems(m),'amount');return{m,i,e,p:i-e}});
@@ -738,7 +741,7 @@ let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on
 function modal(h){$('#box').innerHTML=h;$('#ov').classList.add('on')}
 function close(){$('#ov').classList.remove('on');$('#box').innerHTML=''}
 let askRes=null;function ask(msg,ok,items){return new Promise(r=>{askRes=r;modal(`<h2 style="font-size:20px">${esc(msg)}</h2>${items&&items.length?`<ul style="margin:10px 0 0;padding-left:20px;line-height:1.7">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<div class="acts"><button data-act="askno">ยกเลิก</button><button class="pri" data-act="askok">${esc(ok||'ยืนยัน')}</button></div>`)})}
-let payRes=null;function payAsk(title,items,def){return new Promise(r=>{payRes=r;modal(`<h2 style="font-size:20px">${esc(title)}</h2>${items&&items.length?`<ul style="margin:10px 0;padding-left:20px;line-height:1.7">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<label class="f"><span>วันที่ชำระ</span><input type="date" id="payDate" value="${esc(def||today())}"></label><div class="acts"><button data-act="payno">ยกเลิก</button><button class="pri" data-act="payok">ยืนยันชำระเงิน</button></div>`)})}
+let payRes=null;function payAsk(title,items,def,lbl='วันที่ชำระ',okT='ยืนยันชำระเงิน'){return new Promise(r=>{payRes=r;modal(`<h2 style="font-size:20px">${esc(title)}</h2>${items&&items.length?`<ul style="margin:10px 0;padding-left:20px;line-height:1.7">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<label class="f"><span>${esc(lbl)}</span><input type="date" id="payDate" value="${esc(def||today())}"></label><div class="acts"><button data-act="payno">ยกเลิก</button><button class="pri" data-act="payok">${esc(okT)}</button></div>`)})}
 function openCustForm(){modal(`<h2 style="font-size:22px;margin-bottom:12px">เพิ่มลูกค้า</h2>
  <label class="f"><span>ประเภทลูกค้า</span><select id="ncKind"><option value="pkg">ลูกค้าแพ็กเกจ</option><option value="walk">ลูกค้ารายชิ้น</option></select></label>
  <label class="f"><span>ชื่อลูกค้า / บ้านเลขที่</span><input id="ncName" placeholder="เช่น 117/359"></label>
@@ -748,7 +751,7 @@ function openCustForm(){modal(`<h2 style="font-size:22px;margin-bottom:12px">เ
 function openBill(id){const b=S.bills[id];if(!b)return;
  const latest=b.type==='walk'||!billsOf(b.customerId).some(x=>x.type==='pkg'&&num(x.createdAt)>num(b.createdAt));
  const s=b.snap,pay=b.type==='walk'?(b.paid?`<b style="color:var(--green)">ชำระแล้ว</b>${b.paidAt?` (${thS(b.paidAt)})`:''}`:'<b style="color:var(--red)">ยังไม่ชำระ</b>'):[s&&s.opened?`เปิดแพ็กเกจใหม่ ${money(s.opened.price)} บาท · ${s.opened.paid?'<b style="color:var(--green)">ชำระแล้ว</b>':'<b style="color:var(--red)">ค้างชำระ</b>'}`:'',s&&s.unpaid?`<b style="color:var(--red)">ค้างชำระค่าแพ็กเกจใหม่ ${money(s.unpaid)} บาท</b>`:''].filter(Boolean).join('<br>');
- modal(receipt(b)+`${pay?`<div class="info" style="margin:10px 0 0">สถานะชำระเงิน (แสดงในแอปเท่านั้น): ${pay}</div>`:''}<p class="small mute" style="margin:10px 0 0">ส่งให้ลูกค้า: กด "บันทึกรูป" เก็บรูปบิลลงเครื่อง แล้วส่งใน LINE</p><div class="brow">${latest?`<button class="dan" data-act="delbill" data-id="${esc(b.id)}">ลบบิล</button>`:''}${b.type==='walk'?`<button data-act="billpaid" data-id="${esc(b.id)}" class="${b.paid?'':'dan'}">${b.paid?'ยกเลิกชำระ':'ชำระแล้ว'}</button>`:''}<button data-act="saveimg" data-id="${esc(b.id)}">บันทึกรูป</button><button data-act="done" data-id="${esc(b.id)}">${b.status==='done'?'ยกเลิกส่งคืน':'ส่งคืนแล้ว'}</button><button class="pri" data-act="close">ปิด</button></div>`)}
+ modal(receipt(b)+`${pay?`<div class="info" style="margin:10px 0 0">สถานะชำระเงิน (แสดงในแอปเท่านั้น): ${pay}</div>`:''}<p class="small mute" style="margin:10px 0 0">ส่งให้ลูกค้า: กด "บันทึกรูป" เก็บรูปบิลลงเครื่อง แล้วส่งใน LINE</p><div class="brow">${latest?`<button class="dan" data-act="delbill" data-id="${esc(b.id)}">ลบบิล</button>`:''}${b.type==='walk'?`<button data-act="billpaid" data-id="${esc(b.id)}" class="${b.paid?'':'dan'}">${b.paid?'ยกเลิกชำระ':'ชำระแล้ว'}</button>`:''}<button data-act="saveimg" data-id="${esc(b.id)}">บันทึกรูป</button>${b.status!=='done'||isAdmin?`<button data-act="done" data-id="${esc(b.id)}">${b.status==='done'?'ยกเลิกส่งคืน':'ส่งคืนแล้ว'}</button>`:''}<button class="pri" data-act="close">ปิด</button></div>`)}
 
 let h2cP=null;const loadH2C=()=>h2cP||(h2cP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=()=>res(window.html2canvas);sc.onerror=()=>{h2cP=null;rej(new Error('load'))};document.head.appendChild(sc)}));
 async function saveBillImg(id){const b=S.bills[id];if(!b)return;toast('กำลังสร้างรูปบิล…');
@@ -806,7 +809,10 @@ document.addEventListener('click',async e=>{
  if(act==='editbill'){const b=S.bills[id];if(!b)return;const no=bRef(b);
   modal(`<h2 style="font-size:22px;margin-bottom:4px">แก้ไขบิล</h2><p class="small mute" style="margin:0 0 14px">${esc(b.custName)} · ${b.type==='walk'?`รายชิ้น ${money(b.walk.total)} บาท`:`แพ็กเกจ ${b.pieces} ชิ้น`}</p><div class="brow"><button class="pri" data-act="editgo" data-id="${esc(b.id)}">แก้ไขรายการ</button><button class="bred" data-act="delbill" data-id="${esc(b.id)}">ลบบิล</button><button data-act="close">ยกเลิก</button></div>`);return}
  if(act==='editgo'){if(!guard())return;const b=S.bills[id];if(!b)return;if(laterPkg(b))return toast('แก้ได้เฉพาะบิลล่าสุดของลูกค้ารายนี้ (มีบิลแพ็กเกจใหม่กว่า)');close();F=billToF(b);view='new';render();window.scrollTo(0,0);return}
- if(act==='done'){if(!guard())return;const b=S.bills[id];if(!b)return;await put('bills',{...b,status:b.status==='done'?'in':'done'});log('ret',`บิล ${bRef(b)} · ${b.custName} · ${b.status==='done'?'เปลี่ยนกลับเป็นรอส่งคืน':'ส่งคืนผ้าแล้ว'}`);if($('#ov').classList.contains('on'))openBill(id);toast(b.status==='done'?'กลับเป็นรอส่งคืน':'ส่งคืนแล้ว');return}
+ if(act==='done'){if(!guard())return;const b=S.bills[id];if(!b)return;const fromModal=$('#ov').classList.contains('on');let rd='';
+  if(b.status==='done'){if(!isAdmin)return toast('เฉพาะ Admin ที่ย้อนกลับได้');if(!await ask('ย้อนกลับเป็นงานรอส่งคืน?','ย้อนกลับ',[`${b.custName} · ส่งคืนเมื่อ ${b.returnedAt?thS(b.returnedAt):'-'}`])){if(fromModal)openBill(id);return}}
+  else{rd=await payAsk('ส่งคืนผ้า',[`${b.custName} · ${b.pieces} ชิ้น`],today(),'วันที่ส่งคืน','ยืนยันส่งคืน');if(!rd){if(fromModal)openBill(id);return}}
+  await put('bills',b.status==='done'?{...b,status:'in',returnedAt:'',doneAt:0}:{...b,status:'done',returnedAt:rd,doneAt:Date.now()});log('ret',`บิล ${bRef(b)} · ${b.custName} · ${b.status==='done'?'เปลี่ยนกลับเป็นรอส่งคืน':'ส่งคืนผ้าแล้ว'}`);if(fromModal)openBill(id);toast(b.status==='done'?'กลับเป็นรอส่งคืน':'ส่งคืนแล้ว');return}
  if(act==='chn'){chartN=num(a.dataset.n)||6;render();return}
  if(act==='copy'){try{await navigator.clipboard.writeText(billText(S.bills[id]));toast('คัดลอกแล้ว วางใน LINE ได้เลย')}catch(err){toast('คัดลอกไม่ได้ ให้แคปหน้าจอแทน')}return}
  if(act==='delbill'){if(!guard())return;const b=S.bills[id];if(!b)return;const later=b.type==='pkg'&&billsOf(b.customerId).some(x=>x.type==='pkg'&&num(x.createdAt)>num(b.createdAt));
@@ -867,6 +873,9 @@ document.addEventListener('click',async e=>{
  if(act==='mon'){monSel=monAdd(monSel||today().slice(0,7),num(a.dataset.d));render();return}
  if(act==='addexp'){if(!guard())return;const amt=num($('#exAmt').value),lb=$('#exLabel').value.trim(),dt=$('#exDate').value||today();if(!lb)return toast('ใส่ชื่อรายการค่าใช้จ่าย');if(!amt)return toast('ใส่จำนวนเงิน');
   const o={id:uid('e'),date:dt,label:lb,amount:amt,u:meName(),createdAt:Date.now()};await put('expenses',o);log('exp',`เพิ่มค่าใช้จ่าย ${lb} ${money(amt)} บาท (${thS(dt)})`);toast('เพิ่มค่าใช้จ่ายแล้ว');render();return}
+ if(act==='exsel'){const i=selEx.indexOf(id);if(i<0)selEx.push(id);else selEx.splice(i,1);render();return}
+ if(act==='delexps'){if(!guard())return;const L=selEx.map(i=>S.expenses[i]).filter(Boolean);if(!L.length)return;if(!await ask(`ลบค่าใช้จ่าย ${L.length} รายการ?`,'ลบ',L.map(e=>`${thS(e.date)} · ${e.label} · ${money(e.amount)} บาท`)))return;
+  for(const e of L){await del('expenses',e.id);log('exp',`ลบค่าใช้จ่าย ${e.label} ${money(e.amount)} บาท`)}selEx=[];render();toast('ลบแล้ว');return}
  if(act==='delexp'){if(!guard())return;const e0=S.expenses[id];if(!e0||!await ask(`ลบค่าใช้จ่าย "${e0.label}" ${money(e0.amount)} บาท?`,'ลบ'))return;await del('expenses',id);log('exp',`ลบค่าใช้จ่าย ${e0.label} ${money(e0.amount)} บาท`);render();return}
  if(act==='editsub'){if(!isAdmin)return;openEditSub(id);return}
  if(act==='escap'){const i=$('#esCap'),v=Math.max(0,num(i.value)+num(a.dataset.d));i.value=v;$('#esRem').textContent=num(i.dataset.cap)-v;return}
