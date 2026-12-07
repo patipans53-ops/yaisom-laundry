@@ -96,6 +96,10 @@ input[type=date]{height:44px;line-height:normal}
 .exrow b{white-space:nowrap;margin-left:auto}.exrow .grow{flex:1;min-width:0;overflow-wrap:anywhere}.exrow .date{flex:none}.exrow.sel{background:color-mix(in srgb,var(--red) 10%,var(--card));box-shadow:inset 3px 0 0 var(--red)}
 .drow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}.drow .date{flex:none;white-space:nowrap}.drow .dn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .drow button{flex:none;min-height:40px;padding:6px 12px}.drow .dsym{min-width:44px;padding:6px 8px;font-size:18px}
+.drow .bred{background:var(--red);border-color:var(--red);color:#fff}.drow .bgrn{background:var(--green);border-color:var(--green);color:#fff}
+.dlink{text-align:start;border:0!important;background:transparent!important;padding:6px 0!important;font-weight:700;text-decoration:underline dotted;text-underline-offset:4px}
+.drow.dneed{box-shadow:inset 3px 0 0 var(--red);padding-left:8px}
+@media(max-width:480px){.drow{gap:5px}.drow .date{font-size:14px}.drow button{padding:5px 9px;font-size:15px;min-height:38px}.drow .dsym{min-width:34px;padding:4px 5px;font-size:16px}.drow .dlink{padding:4px 0!important}}.drow.dneed .dn{color:var(--red)}
 #updBar{position:fixed;left:0;right:0;bottom:0;z-index:40;border:0;border-radius:0;min-height:52px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--blue);color:#fff;font-weight:700;font-size:16px}
 #banner:not(:empty){background:color-mix(in srgb,var(--amber) 18%,var(--card));color:var(--ink);padding:10px max(4vw,14px);font-size:14px;border-bottom:1px solid var(--line)}
 main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 60px}
@@ -171,7 +175,7 @@ input[type=date]{min-width:0}
 <header class="top">
  <div class="row">
   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="3" width="40" height="42" rx="7" fill="#fff"/><rect x="9" y="8" width="8" height="4" rx="2" fill="#0b4fa8"/><circle cx="38" cy="10" r="2" fill="#ffd400"/><circle cx="24" cy="28" r="12" fill="#0b4fa8"/><circle cx="24" cy="28" r="8.5" fill="#6fb4ff"/><path d="M15.5 29c3-2.5 5.5 2.5 8.5 0s5.5 2.5 8.5 0v3a8.5 8.5 0 0 1-17 0z" fill="#fff" opacity=".85"/></svg>
-  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.6.4</div></div>
+  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.6.5</div></div>
   <div id="who" style="margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px"></div>
  </div>
  <nav id="nav">
@@ -255,7 +259,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const $=s=>document.querySelector(s);
 
 /* ---------- auto update: ทุกครั้งที่อัปไฟล์ใหม่ขึ้น GitHub ให้เพิ่มเลข APP_VER ---------- */
-const APP_VER='1.6.4';
+const APP_VER='1.6.5';
 (()=>{const sub=document.getElementById('shopSub');if(sub)sub.textContent='ระบบแพ็กเกจและบิลร้านซักรีด · Ver.'+APP_VER;
  if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
  const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
@@ -519,13 +523,14 @@ function vHome(){
  <div class="kpi"><b>${pend.length+inReady.length}</b><span>งานรอส่งคืน</span></div>
 </div>
  <div class="g2"><div><div class="card" style="margin-bottom:20px"><h2>รับผ้า</h2>
- <div id="inForm"><div class="seg" style="max-width:320px;margin-bottom:10px"><button data-act="ht" data-k="pkg" class="${homeT==='pkg'?'on':''}">ลูกค้าแพ็กเกจ</button><button data-act="ht" data-k="walk" class="${homeT==='walk'?'on':''}">รายชิ้น</button></div>
+ <div id="inForm"><div class="seg" style="margin-bottom:10px;display:flex"><button data-act="ht" data-k="pkg" class="${homeT==='pkg'?'on':''}" style="flex:1">ลูกค้าแพ็กเกจ</button><button data-act="ht" data-k="walk" class="${homeT==='walk'?'on':''}" style="flex:1">รายชิ้น</button></div>
  <div class="inform">${homeT==='pkg'?`<label class="f" style="margin:0"><span>ลูกค้า</span><select id="inCust"><option value="">เลือกลูกค้า</option>${custPkg().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>`:`<div class="inw"><label class="f" style="margin:0"><span>เลือกลูกค้ารายชิ้น</span><select id="inWalk"><option value="">เลือกลูกค้า</option>${custWalk().map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}</select></label><label class="f" style="margin:0"><span>หรือพิมพ์ชื่อ</span><input id="inName" placeholder="ลูกค้าใหม่"></label></div>`}
- <label class="f" style="margin:0"><span>วันที่รับ</span><input type="date" id="inDate" value="${today()}"></label><button class="pri" data-act="inadd">+ รับผ้า</button></div></div>
- ${inWait.map(x=>`<div class="lrow irow"><span class="date">${thS(x.received)}</span><span class="grow"><b>${esc(x.custName)}</b><span class="chip">${x.type==='pkg'?'แพ็กเกจ':'รายชิ้น'}</span></span><div class="acts"><button class="pri" data-act="inready" data-id="${esc(x.id)}">งานเสร็จ</button><button class="dan" data-act="indel" data-id="${esc(x.id)}">ลบ</button></div></div>`).join('')||'<div class="empty">ยังไม่มีผ้าที่รับไว้</div>'}</div>
+ <label class="f" style="margin:0"><span>วันที่รับ</span><input type="date" id="inDate" value="${today()}"></label><button class="pri" data-act="inadd">+ รับผ้า</button></div></div></div>
+ <div class="card" style="margin-bottom:20px"><h2>กำลังทำ</h2>
+ ${inWait.map(x=>`<div class="drow"><span class="date">${thS(x.received)}</span><b class="dn">${esc(x.custName)}</b><button class="dsym dan" data-act="indel" data-id="${esc(x.id)}" title="ลบ" aria-label="ลบ">✕</button><button class="pri" data-act="inready" data-id="${esc(x.id)}">เสร็จ</button></div>`).join('')||'<div class="empty">ยังไม่มีผ้าที่กำลังทำ</div>'}</div>
  <div class="card"><h2>งานรอส่งคืน</h2>
- ${inReady.map(x=>`<div class="need"><div class="lrow" style="border:0;padding:0"><span class="date">${thS(x.received)}</span><span class="grow"><b>${esc(x.custName)}</b> <span class="chip">${x.type==='pkg'?'แพ็กเกจ':'รายชิ้น'}</span><br><b class="r small">งานเสร็จแล้ว แต่ยังไม่ได้ออกบิล ต้องกรอกข้อมูลบิล</b></span><div class="acts racts"><button data-act="inback" data-id="${esc(x.id)}">↩ ย้อนกลับ</button><button class="dan" data-act="indel" data-id="${esc(x.id)}">ลบ</button><button class="pri" style="background:var(--red);border-color:var(--red)" data-act="inbill" data-id="${esc(x.id)}">ออกบิล</button></div></div></div>`).join('')}
- ${pend.length||inReady.length?pend.map(b=>{const late=b.ret&&b.ret<t,isT=b.ret===t;return `<div class="pr"><div class="lrow" style="border:0;padding:0"><span class="date" style="color:${late?'var(--red)':isT?'var(--blue)':'inherit'}">${b.ret?thS(b.ret):'-'}${late?' (เลยกำหนด)':isT?' (วันนี้)':''}</span><span class="grow"><b>${esc(b.custName)}</b> <span class="mute small">· ${b.pieces} ชิ้น${b.hangers?` · ไม้แขวน ${b.hangers}`:''}</span></span></div><div class="brow"><button data-act="bill" data-id="${esc(b.id)}">ดูบิล</button><button data-act="editbill" data-id="${esc(b.id)}">แก้ไข</button>${b.type==='walk'?`<button data-act="billpaid" data-id="${esc(b.id)}" class="${b.paid?'bgrn':'bred'}">${b.paid?'✓ ชำระแล้ว':'ชำระแล้ว'}</button>`:''}<button class="bred" data-act="done" data-id="${esc(b.id)}">ส่งคืน</button></div></div>`}).join(''):`<div class="empty">ไม่มีงานค้าง</div>`}
+ ${inReady.length?'<p class="small r" style="margin:0 0 4px;font-weight:700">ยังไม่ได้ออกบิล</p>':''}${inReady.map(x=>`<div class="drow dneed"><span class="date">${thS(x.received)}</span><b class="dn">${esc(x.custName)}</b><button class="dsym" data-act="inback" data-id="${esc(x.id)}" title="ย้อนกลับไปกำลังทำ" aria-label="ย้อนกลับ">↩</button><button class="dsym dan" data-act="indel" data-id="${esc(x.id)}" title="ลบ" aria-label="ลบ">✕</button><button class="bred" data-act="inbill" data-id="${esc(x.id)}">ออกบิล</button></div>`).join('')}
+ ${pend.length||inReady.length?pend.map(b=>{const late=b.ret&&b.ret<t,isT=b.ret===t;return `<div class="drow"><span class="date" style="color:${late?'var(--red)':isT?'var(--blue)':'inherit'}" title="กำหนดส่งคืน">${b.ret?thS(b.ret):'-'}</span><button class="dn dlink" data-act="bill" data-id="${esc(b.id)}" title="ดูบิล">${esc(b.custName)}</button><button class="dsym" data-act="editbill" data-id="${esc(b.id)}" title="แก้ไข" aria-label="แก้ไข">✎</button>${b.type==='walk'?`<button data-act="billpaid" data-id="${esc(b.id)}" class="dsym ${b.paid?'bgrn':'bred'}" title="${b.paid?'ชำระแล้ว':'ยังไม่ชำระ'}" aria-label="${b.paid?'ชำระแล้ว':'ยังไม่ชำระ'}">฿</button>`:''}<button class="bred" data-act="done" data-id="${esc(b.id)}">ส่งคืน</button></div>`}).join(''):`<div class="empty">ไม่มีงานค้าง</div>`}
  <div style="margin-top:14px"><button class="pri" data-view="new">+ ออกบิลใหม่</button></div></div>
  <div class="card" style="margin-top:20px"><h2 style="color:var(--green)">สำเร็จ <span class="mute small" style="font-weight:400">· 3 งานล่าสุด</span></h2>
  ${doneL.map(b=>`<div class="drow"><span class="date">${b.returnedAt?thS(b.returnedAt):'-'}</span><b class="dn">${esc(b.custName)}</b><button data-act="bill" data-id="${esc(b.id)}">ดูบิล</button>${isAdmin?`<button data-act="done" data-id="${esc(b.id)}" class="dsym" title="ย้อนกลับ" aria-label="ย้อนกลับ">↩</button>`:''}</div>`).join('')||'<div class="empty">ยังไม่มีงานที่ส่งคืน</div>'}
