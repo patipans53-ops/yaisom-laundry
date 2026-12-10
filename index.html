@@ -102,6 +102,7 @@ input[type=date]{height:44px;line-height:normal}
 @media(max-width:480px){.drow{gap:5px}.drow .date{font-size:14px}.drow button{padding:5px 9px;font-size:15px;min-height:38px}.drow .dsym{min-width:34px;padding:4px 5px;font-size:16px}.drow .dlink{padding:4px 0!important}}.drow.dneed .dn{color:var(--red)}
 .pager{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0 10px}.pager button{min-height:40px;padding:6px 14px}.pager button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .drow .chip{flex:none;white-space:nowrap;font-size:13px;padding:2px 8px}
+.heldbox{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 12px}.cc .held{margin-top:4px;color:var(--blue)}
 #updBar{position:fixed;left:0;right:0;bottom:0;z-index:40;border:0;border-radius:0;min-height:52px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--blue);color:#fff;font-weight:700;font-size:16px}
 #banner:not(:empty){background:color-mix(in srgb,var(--amber) 18%,var(--card));color:var(--ink);padding:10px max(4vw,14px);font-size:14px;border-bottom:1px solid var(--line)}
 main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 60px}
@@ -177,7 +178,7 @@ input[type=date]{min-width:0}
 <header class="top">
  <div class="row">
   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="3" width="40" height="42" rx="7" fill="#fff"/><rect x="9" y="8" width="8" height="4" rx="2" fill="#0b4fa8"/><circle cx="38" cy="10" r="2" fill="#ffd400"/><circle cx="24" cy="28" r="12" fill="#0b4fa8"/><circle cx="24" cy="28" r="8.5" fill="#6fb4ff"/><path d="M15.5 29c3-2.5 5.5 2.5 8.5 0s5.5 2.5 8.5 0v3a8.5 8.5 0 0 1-17 0z" fill="#fff" opacity=".85"/></svg>
-  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.6.9</div></div>
+  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.7</div></div>
   <div id="who" style="margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px"></div>
  </div>
  <nav id="nav">
@@ -267,7 +268,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const $=s=>document.querySelector(s);
 
 /* ---------- auto update: ทุกครั้งที่อัปไฟล์ใหม่ขึ้น GitHub ให้เพิ่มเลข APP_VER ---------- */
-const APP_VER='1.6.9';
+const APP_VER='1.7';
 (()=>{const sub=document.getElementById('shopSub');if(sub)sub.textContent='ระบบแพ็กเกจและบิลร้านซักรีด · Ver.'+APP_VER;
  if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
  const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
@@ -377,6 +378,9 @@ const custPkg=()=>custList().filter(c=>c.kind!=='walk'),custWalk=()=>custList().
 const findCust=n=>Object.values(S.customers).find(c=>String(c.name).trim().toLowerCase()===n.trim().toLowerCase());
 const subsOf=id=>Object.values(S.subs).filter(s=>s.customerId===id).sort((a,b)=>a.start<b.start?-1:a.start>b.start?1:num(a.createdAt)-num(b.createdAt));
 const byNew=(a,b)=>String(b.received).localeCompare(String(a.received))||num(b.no)-num(a.no);
+/* ตะกร้า/ไม้แขวนที่อยู่ในร้าน = จากบิลที่ยังไม่ส่งคืน + ปรับยอดเอง (แสดงในแอปเท่านั้น) */
+const heldOf=c=>{const L=Object.values(S.bills).filter(b=>b.status!=='done'&&(b.customerId===c.id||(!b.customerId&&b.custName===c.name)));
+ const ab=L.reduce((t,b)=>t+num(b.baskets),0),ah=L.reduce((t,b)=>t+num(b.hangers),0);return{n:L.length,ab,ah,b:Math.max(0,ab+num(c.adjB)),h:Math.max(0,ah+num(c.adjH))}};
 const billsOf=id=>Object.values(S.bills).filter(b=>b.customerId===id).sort(byNew);
 const endOf=s=>addDays(s.end,num(s.bonus));
 const billUsed=s=>Object.values(S.bills).reduce((t,b)=>t+(b.allocs||[]).filter(a=>a.subId===s.id).reduce((x,a)=>x+num(a.pieces),0),0);
@@ -635,7 +639,7 @@ function autoNoteOf(r){const s=r.bill&&r.bill.snap;if(!s||!s.overflow||!s.next)r
 function updPrev(){let r=buildBill(F);const an=r.bill.type==='pkg'?autoNoteOf(r):'';
  if(an!==F.autoNote){const cur=(F.note||'').trim();if(!cur||cur===F.autoNote){F.note=an;const ta=document.querySelector('textarea[data-f=note]');if(ta&&document.activeElement!==ta)ta.value=an;r=buildBill(F)}F.autoNote=an}$('#prev').innerHTML=receipt(r.bill);fitR();$('#msg').innerHTML=(r.err?`<div class="e">• ${esc(r.err)}</div>`:'')+(r.askRenew?`<label style="display:flex;gap:8px;align-items:center;min-height:44px;font-weight:600"><input type="checkbox" class="ck" data-f="forceRenew" ${F.forceRenew?'checked':''}> ต่อแพ็กเกจใหม่ให้สำหรับบิลนี้</label>`:'')+(r.warn?`<div class="w">• ${esc(r.warn)}</div>`:'')+(!r.err&&r.bill.type==='pkg'&&r.bill.snap.overflow?`<div class="w">• ผ้าเกินแพ็กเกจ ระบบจะเปิดแพ็กเกจใหม่ให้อัตโนมัติ (ค้างชำระจนกว่าจะกดรับเงิน) และใส่ข้อความในหมายเหตุให้แล้ว แก้ไขได้</div>`:'')}
 
-function custCard(c){const s=shownSub(c.id),stt=subState(s);const r=s?remOf(s):0;return `<button class="cc card ${selCust===c.id?'on':''}" data-act="cust" data-id="${esc(c.id)}"><h3><span>${esc(c.name)}</span><span class="cv" aria-hidden="true">${selCust===c.id?'▴':'▾'}</span></h3><div class="small mute">${s?`${esc(s.name)} · ${esc(s.service)}`:'ไม่มีแพ็กเกจ'} <span class="chip ${stt.k}">${stt.t}</span>${c.autoRenew===false&&c.kind!=='walk'?' <span class="chip amb">ไม่ต่ออัตโนมัติ</span>':''}${c.kind==='walk'?' <span class="chip">รายชิ้น</span>':''}</div>${s?`<div class="meter"><i style="width:${Math.max(0,Math.min(100,(s.cap-r)/s.cap*100))}%"></i></div><div class="small">เหลือ <b>${Math.max(0,r)}</b>/${s.cap} ชิ้น · ถึง ${thS(endOf(s))}</div>`:''}</button>`}
+function custCard(c){const s=shownSub(c.id),stt=subState(s);const r=s?remOf(s):0;return `<button class="cc card ${selCust===c.id?'on':''}" data-act="cust" data-id="${esc(c.id)}"><h3><span>${esc(c.name)}</span><span class="cv" aria-hidden="true">${selCust===c.id?'▴':'▾'}</span></h3><div class="small mute">${s?`${esc(s.name)} · ${esc(s.service)}`:'ไม่มีแพ็กเกจ'} <span class="chip ${stt.k}">${stt.t}</span>${c.autoRenew===false&&c.kind!=='walk'?' <span class="chip amb">ไม่ต่ออัตโนมัติ</span>':''}${c.kind==='walk'?' <span class="chip">รายชิ้น</span>':''}</div>${s?`<div class="meter"><i style="width:${Math.max(0,Math.min(100,(s.cap-r)/s.cap*100))}%"></i></div><div class="small">เหลือ <b>${Math.max(0,r)}</b>/${s.cap} ชิ้น · ถึง ${thS(endOf(s))}</div>`:''}${(()=>{const H=heldOf(c);return H.b||H.h?`<div class="small held">ในร้าน: ตะกร้า <b>${H.b}</b> · ไม้แขวน <b>${H.h}</b></div>`:''})()}</button>`}
 function vCust(){
  const q=custQ.trim().toLowerCase(),list=custList().filter(c=>!q||String(c.name).toLowerCase().includes(q)||String(c.phone||'').includes(q));
  let det='';const c=S.customers[selCust];
@@ -644,6 +648,10 @@ function vCust(){
   <label class="f"><span>ประเภทลูกค้า</span><select id="cKind"><option value="pkg">ลูกค้าแพ็กเกจ</option><option value="walk" ${c.kind==='walk'?'selected':''}>ลูกค้ารายชิ้น</option></select></label>
   <div class="two"><label class="f"><span>เบอร์โทร</span><input id="cPhone" value="${esc(c.phone||'')}" inputmode="tel"></label><label class="f"><span>หมายเหตุลูกค้า</span><input id="cNote" value="${esc(c.note||'')}"></label></div>
   <label style="display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;margin-bottom:8px"><input type="checkbox" class="ck" id="cAuto" data-id="${esc(c.id)}" ${c.autoRenew!==false?'checked':''}> ต่อแพ็กเกจอัตโนมัติ เมื่อผ้าเกินแพ็กเกจ</label>
+  ${(()=>{const H=heldOf(c);return `<div class="heldbox"><b>ตะกร้า / ไม้แขวน ที่อยู่ในร้าน</b>
+   <div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0"><div class="kpi"><b>${H.b}</b><span>ตะกร้า (ใบ)</span></div><div class="kpi"><b>${H.h}</b><span>ไม้แขวน (อัน)</span></div></div>
+   <p class="small mute" style="margin:0 0 8px">นับจากบิลที่ยังไม่ส่งคืน ${H.n} บิล (ตะกร้า ${H.ab} · ไม้แขวน ${H.ah}) — ส่งคืนแล้วจะหักออกเอง · ไม่แสดงในบิล</p>
+   <div class="two"><label class="f"><span>ปรับยอดตะกร้าเอง (+/−)</span><input id="cAdjB" value="${num(c.adjB)||''}" placeholder="0"></label><label class="f"><span>ปรับยอดไม้แขวนเอง (+/−)</span><input id="cAdjH" value="${num(c.adjH)||''}" placeholder="0"></label></div></div>`})()}
   <div class="acts"><button data-act="savecust" data-id="${esc(c.id)}">บันทึกข้อมูลลูกค้า</button><button class="dan" data-act="custdel" data-id="${esc(c.id)}">ลบลูกค้า</button></div>
   <h3 style="margin:20px 0 6px">แพ็กเกจ</h3><div class="scroll"><table class="t stack"><thead><tr><th>ช่วงเวลา</th><th>แพ็กเกจ</th><th class="n">ใช้/ทั้งหมด</th><th>สถานะ</th><th>ชำระ</th><th></th></tr></thead><tbody>
   ${subs.map(s=>{const st=subState(s),u=usedOf(s);return `<tr><td>${thS(s.start)} – ${thS(endOf(s))}${s.bonus?` <span class="mute small">(+${s.bonus} วัน)</span>`:''}</td><td>${esc(s.name)} · ${esc(s.service)}${s.auto?' <span class="mute small">(ต่ออัตโนมัติ)</span>':''}</td><td class="n">${u}/${s.cap}</td><td><span class="chip ${st.k}">${st.t}</span></td><td><button data-act="paid" data-id="${esc(s.id)}" class="${s.paid?'':'dan'}">${s.paid?'ชำระแล้ว':'ค้างชำระ'}</button>${s.paid&&s.paidAt?`<div class="small mute">${thS(s.paidAt)}</div>`:''}</td><td><div class="acts"><button data-act="bonus" data-id="${esc(s.id)}" title="บวกชดเชย 1 วัน">+1 วัน</button>${num(s.bonus)?`<button data-act="unbonus" data-id="${esc(s.id)}">−1 วัน</button>`:''}${u===0||isOwner?`<button class="dan" data-act="delsub" data-id="${esc(s.id)}">ลบ</button>`:''}</div></td></tr>`}).join('')||'<tr><td colspan="6" class="mute">ยังไม่มีแพ็กเกจ</td></tr>'}</tbody></table></div>
@@ -863,7 +871,7 @@ document.addEventListener('click',async e=>{
   await del('bills',id);log('del',`ลบบิล ${bRef(b)} · ${b.custName} · ${b.pieces} ชิ้น`);for(const sid of b.createdSubs||[]){const s=S.subs[sid];if(s&&usedOf(s)===0)await del('subs',sid)}toast('ลบบิลแล้ว');return}
  if(act==='cust'){const tog=view==='customers'&&selCust===id;selCust=tog?'':id;view='customers';close();render();if(!tog){const el=document.querySelector(`.cc[data-id="${CSS.escape(id)}"]`);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})}return}
  if(act==='newfor'){F=newF();F.custName=a.dataset.name;view='new';render();window.scrollTo(0,0);return}
- if(act==='savecust'){if(!guard())return;const c=S.customers[id];await put('customers',{...c,kind:$('#cKind').value==='walk'?'walk':'pkg',phone:$('#cPhone').value.trim(),note:$('#cNote').value.trim()});log('cust',`แก้ข้อมูลลูกค้า ${c.name}`);toast('บันทึกแล้ว');return}
+ if(act==='savecust'){if(!guard())return;const c=S.customers[id];const aB=$('#cAdjB')?Math.round(Number(String($('#cAdjB').value).replace(/[^\d.-]/g,''))||0):num(c.adjB),aH=$('#cAdjH')?Math.round(Number(String($('#cAdjH').value).replace(/[^\d.-]/g,''))||0):num(c.adjH);await put('customers',{...c,kind:$('#cKind').value==='walk'?'walk':'pkg',phone:$('#cPhone').value.trim(),note:$('#cNote').value.trim(),adjB:aB,adjH:aH});log('cust',`แก้ข้อมูลลูกค้า ${c.name}${aB!==num(c.adjB)||aH!==num(c.adjH)?` · ปรับตะกร้า ${aB} ไม้แขวน ${aH}`:''}`);toast('บันทึกแล้ว');return}
  if(act==='paid'){if(!guard())return;const s=S.subs[id];const cn=(S.customers[s.customerId]||{}).name||'';
   if(s.paid){if(!await ask(`เปลี่ยน ${s.name} เป็นค้างชำระ?`,'ยืนยัน',[`${cn} · ${thS(s.start)} – ${thS(endOf(s))}`,`ยอด ${money(s.price)} บาทจะหายจากหน้ารายได้`]))return;await put('subs',{...s,paid:false,paidAt:''});log('pay',`${cn} · ${s.name} (${thS(s.start)}) · เปลี่ยนเป็นค้างชำระ`);return}
   const d=await payAsk(`รับชำระ ${money(s.price)} บาท`,[`${cn} · ${s.name}`,`${thS(s.start)} – ${thS(endOf(s))}`]);if(!d)return;
