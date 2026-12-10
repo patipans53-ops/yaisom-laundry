@@ -177,7 +177,7 @@ input[type=date]{min-width:0}
 <header class="top">
  <div class="row">
   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="3" width="40" height="42" rx="7" fill="#fff"/><rect x="9" y="8" width="8" height="4" rx="2" fill="#0b4fa8"/><circle cx="38" cy="10" r="2" fill="#ffd400"/><circle cx="24" cy="28" r="12" fill="#0b4fa8"/><circle cx="24" cy="28" r="8.5" fill="#6fb4ff"/><path d="M15.5 29c3-2.5 5.5 2.5 8.5 0s5.5 2.5 8.5 0v3a8.5 8.5 0 0 1-17 0z" fill="#fff" opacity=".85"/></svg>
-  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.6.6</div></div>
+  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.6.7</div></div>
   <div id="who" style="margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px"></div>
  </div>
  <nav id="nav">
@@ -261,7 +261,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const $=s=>document.querySelector(s);
 
 /* ---------- auto update: ทุกครั้งที่อัปไฟล์ใหม่ขึ้น GitHub ให้เพิ่มเลข APP_VER ---------- */
-const APP_VER='1.6.6';
+const APP_VER='1.6.7';
 (()=>{const sub=document.getElementById('shopSub');if(sub)sub.textContent='ระบบแพ็กเกจและบิลร้านซักรีด · Ver.'+APP_VER;
  if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
  const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
@@ -448,7 +448,7 @@ function buildBill(F){
 }
 
 /* ---------- the paper bill ---------- */
-function bdLine(l){return l.mult===1&&!l.special?`${esc(l.label)} ${l.qty} ${l.unit}`:`${esc(l.label)} ${l.qty} ${l.unit} (นับ${l.unit}ละ ${l.mult} ชิ้น) = ${l.pieces} ชิ้น`}
+function bdLine(l){return num(l.mult)===1?`${esc(l.label)} ${l.qty} ชิ้น`:`${esc(l.label)} ${l.qty} ${l.unit} (นับ${l.unit}ละ ${l.mult} ชิ้น) = ${l.pieces} ชิ้น`}
 function receipt(b){
  const sh=S.settings.shop;
  let h=`<div class="rcpt"><div class="rh"><b>${esc(sh.name)} (Tel : ${esc(sh.phone)} Line ID : ${esc(sh.line)})</b><div>${esc(sh.hours)}</div></div>
@@ -464,7 +464,7 @@ function receipt(b){
   h+=`<table class="rt"><tr><th>รายการ</th><th>แพ็กเกจ</th><th>จำนวน(ชิ้น)</th></tr>
   <tr><td colspan="3"><u>แพ็กเกจมีระยะเวลา</u> <i>${s?`${thS(s.start)} - ${thS(s.end)}${s.bonus?` (บวกชดเชย ${s.bonus} วัน)`:''}`:''}</i></td></tr>
   <tr><td>${esc(s?s.service:'ซัก-รีด')} <i>${s?`แพ็กเกจ ${money(s.price)} บาท`:''}</i></td><td class="c"><i>${s?s.cap:''}</i> ชิ้น</td><td class="c"><i>${b.pieces||''}</i></td></tr></table>`;
-  const bd=b.lines.filter(l=>l.note).map(l=>`<div>${esc(l.label)}<small>หมายเหตุ: ${esc(l.note)}</small></div>`).join('');
+  const multi=b.lines.some(l=>num(l.mult)>1),bd=multi?b.lines.map(l=>`<div>${bdLine(l)}${l.note?`<small>หมายเหตุ: ${esc(l.note)}</small>`:''}</div>`).join('')+`<div><b>รวม ${b.pieces} ชิ้น</b></div>`:b.lines.filter(l=>l.note).map(l=>`<div>${esc(l.label)}<small>หมายเหตุ: ${esc(l.note)}</small></div>`).join('');
   const ov=s&&s.overflow;
   h+=`<div class="rb${bd?'':' one'}"><div class="l"><div>ยอดใช้ <i>${b.pieces||''}</i> ชิ้น</div><div>ยอดสะสม <i>${s?(ov&&s.prevUsed?`${s.prevUsed}+${b.pieces} = ${s.accum}`:s.accum):''}</i> ชิ้น</div><div>ยอดคงเหลือ <i>${s&&!ov?(s.remain>0?s.remain:'-'):''}</i> ชิ้น</div></div><div class="bd">${bd}</div>`;
   if(s&&s.opened)h+=`<div class="ovf">เปิดแพ็กเกจใหม่ ${money(s.opened.price)} บาท</div>`;
