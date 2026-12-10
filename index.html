@@ -177,7 +177,7 @@ input[type=date]{min-width:0}
 <header class="top">
  <div class="row">
   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="3" width="40" height="42" rx="7" fill="#fff"/><rect x="9" y="8" width="8" height="4" rx="2" fill="#0b4fa8"/><circle cx="38" cy="10" r="2" fill="#ffd400"/><circle cx="24" cy="28" r="12" fill="#0b4fa8"/><circle cx="24" cy="28" r="8.5" fill="#6fb4ff"/><path d="M15.5 29c3-2.5 5.5 2.5 8.5 0s5.5 2.5 8.5 0v3a8.5 8.5 0 0 1-17 0z" fill="#fff" opacity=".85"/></svg>
-  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.6.8</div></div>
+  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.6.9</div></div>
   <div id="who" style="margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px"></div>
  </div>
  <nav id="nav">
@@ -218,7 +218,8 @@ input[type=date]{min-width:0}
 .rb .bd small{display:block;color:#555;font-weight:400}
 .ovf{grid-column:1/-1;color:#2438c4;font-weight:700}.red{color:#c8102e!important;font-weight:700}
 .rnote{padding:0 10px 10px;font-size:14px;color:#c8102e;font-weight:600}
-.rb .l div{white-space:nowrap}
+.rb .l div{white-space:nowrap}.rb .l div.acc{white-space:normal}.rcpt .g{color:#11804a;font-weight:700}
+.accb{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0 0}.accb>span{font-size:14px;color:var(--mute);font-weight:600}.accb .seg{margin:0;flex:1 1 220px}.accb .seg button{min-height:38px;padding:4px 8px;font-size:14px}
 .rb.one{grid-template-columns:minmax(0,1fr)!important}
 .cnw{flex:1;min-width:0;display:grid;gap:2px}
 .cunit{min-height:34px!important;height:34px;padding:2px 6px!important;font-size:16px;color:var(--mute);border-radius:8px}
@@ -266,7 +267,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const $=s=>document.querySelector(s);
 
 /* ---------- auto update: ทุกครั้งที่อัปไฟล์ใหม่ขึ้น GitHub ให้เพิ่มเลข APP_VER ---------- */
-const APP_VER='1.6.8';
+const APP_VER='1.6.9';
 (()=>{const sub=document.getElementById('shopSub');if(sub)sub.textContent='ระบบแพ็กเกจและบิลร้านซักรีด · Ver.'+APP_VER;
  if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
  const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
@@ -390,14 +391,15 @@ const nextNo=()=>Math.max(0,...Object.values(S.bills).map(b=>num(b.no)))+1;
 const pkgDef=id=>S.settings.packages.find(p=>p.id===id)||S.settings.packages[0];
 function mkSub(pk,cid,start,paid,auto){const days=num(pk.days)||30;return{id:uid('s'),customerId:cid,pkg:pk.id,name:pk.name,service:pk.service,price:num(pk.price),cap:num(pk.cap),days,start,end:addDays(start,days-1),bonus:0,paid:!!paid,paidAt:paid?today():'',auto:!!auto,createdAt:Date.now()}}
 
-function billToF(b){const f=newF();Object.assign(f,{editId:b.id,type:b.type,custName:b.custName||'',received:b.received||today(),ret:b.ret||'',baskets:b.baskets?String(b.baskets):'',hangers:b.hangers?String(b.hangers):'',note:b.note||'',autoNote:b.note||''});
+function billToF(b){const f=newF();Object.assign(f,{editId:b.id,type:b.type,custName:b.custName||'',received:b.received||today(),ret:b.ret||'',baskets:b.baskets?String(b.baskets):'',hangers:b.hangers?String(b.hangers):'',note:b.note||'',autoNote:b.note||'',accMode:b.accMode==='split'?'split':'sum',accText:b.accText||''});
  if(b.type==='walk'){(b.walk&&b.walk.lines||[]).forEach(l=>{const sv={wash:!!(l.wash||l.whard),whard:false,iron:!!(l.iron||l.hard),hard:false};let w=null,n=null;if(!l.special)for(const g of prOn()){const m=nmOn(g).find(x=>x.label===l.label);if(m&&!f.walk[m.id]&&(!f.walkSvc[g.id]||JSON.stringify(f.walkSvc[g.id])===JSON.stringify(sv))){w=g;n=m;break}}
    if(w){f.walk[n.id]=String(l.qty);f.walkSvc[w.id]=sv}else f.walkSp.push({label:l.label,qty:String(l.qty||1),price:String(l.price||(l.qty?l.amount/l.qty:l.amount)),note:l.note||'',...sv})});
   f.walkPaid=!!b.paid;f.walkPaidAt=b.paidAt||today()}
  else(b.lines||[]).forEach(l=>{const c=!l.special&&S.settings.counts.find(x=>x.label===l.label&&num(x.mult)===num(l.mult)&&x.on!==false);if(c)f.items[c.id]=String(num(f.items[c.id])+num(l.qty));else f.specials.push({label:l.label,unit:l.unit||'ตัว',mult:String(l.mult),qty:String(l.qty),note:l.note||''})});
  return f}
 const laterPkg=b=>b.type==='pkg'&&billsOf(b.customerId).some(x=>x.type==='pkg'&&x.id!==b.id&&num(x.createdAt)>num(b.createdAt));
-function newF(){return{type:'pkg',custName:'',phone:'',received:today(),ret:addDays(today(),2),baskets:'',hangers:'',items:{},specials:[],walk:{},walkSvc:{},walkSp:[],walkPaid:false,walkPaidAt:today(),saveCust:false,forceRenew:false,newPkg:'',newStart:'',newPaid:true,newPaidAt:today(),note:'',autoNote:'',intakeId:'',editId:''}}
+const accDef=()=>{try{return localStorage.getItem('yaisomAcc')==='split'?'split':'sum'}catch(e){return'sum'}};
+function newF(){return{type:'pkg',custName:'',phone:'',received:today(),ret:addDays(today(),2),baskets:'',hangers:'',items:{},specials:[],walk:{},walkSvc:{},walkSp:[],walkPaid:false,walkPaidAt:today(),saveCust:false,forceRenew:false,newPkg:'',newStart:'',newPaid:true,newPaidAt:today(),note:'',autoNote:'',accMode:accDef(),accText:'',intakeId:'',editId:''}}
 
 const cntOn=()=>S.settings.counts.filter(c=>c.on!==false);
 /* หน่วยของรายการนับผ้า: ตัว / ชิ้น / ชุด / อื่นๆ (ใส่เอง) — ค่าเดิมที่ยังไม่ได้ตั้ง: นับ 1 ชิ้น = "ชิ้น", อื่นๆ = "ตัว" */
@@ -443,7 +445,7 @@ function buildBill(F){
  if(!cust)return{bill:{...base,type:'pkg',custName:'',lines,pieces,allocs:[],snap:null},newSubs:[],err:'เลือกลูกค้าแพ็กเกจ (เพิ่มลูกค้าใหม่ได้ที่หน้า ลูกค้า)'};
  let cur=newCust?null:activeSub(cust.id,d),opened=null;const newSubs=[];
  if(!cur){const ls=newCust?null:latestSub(cust.id);opened=mkSub(pkgDef(F.newPkg||(ls&&ls.pkg)||'P2'),cust.id,F.newStart||d,F.newPaid,false);if(opened.paid)opened.paidAt=F.newPaidAt||today();cur=opened;newSubs.push(cur)}
- const prev=opened?0:usedOf(cur),rem=cur.cap-prev;
+ const prev=opened?0:usedOf(cur),rem=cur.cap-prev,prevParts=opened?[]:accParts(cur);
  const askRenew=pieces>rem&&cust.autoRenew===false,blocked=askRenew&&!F.forceRenew;
  const allocs=[];let left=pieces,last=cur,take=Math.min(left,rem);
  if(take>0)allocs.push({subId:cur.id,pieces:take});left-=take;
@@ -451,17 +453,23 @@ function buildBill(F){
  while(left>0&&!blocked&&guard++<20){const ns=mkSub({id:last.pkg,name:last.name,service:last.service,price:last.price,cap:last.cap,days:last.days},cust.id,d,false,true);take=Math.min(left,ns.cap);allocs.push({subId:ns.id,pieces:take});left-=take;newSubs.push(ns);last=ns}
  const lastTake=allocs.length?allocs[allocs.length-1].pieces:0;
  const autos=newSubs.filter(s=>s.auto);
- const snap={pkgName:cur.name,service:cur.service,price:cur.price,cap:cur.cap,start:cur.start,end:endOf(cur),bonus:num(cur.bonus),prevUsed:prev,accum:prev+pieces,
+ const snap={pkgName:cur.name,service:cur.service,price:cur.price,cap:cur.cap,start:cur.start,end:endOf(cur),bonus:num(cur.bonus),prevUsed:prev,prevParts,accum:prev+pieces,
   remain:last===cur?rem-pieces:last.cap-lastTake,overflow:blocked?0:Math.max(0,pieces-rem),
   next:last===cur?null:{start:last.start,end:last.end,cap:last.cap,count:autos.length},
   opened:opened?{price:opened.price,paid:opened.paid}:null,unpaid:autos.reduce((t,s)=>t+s.price,0)};
  const old=newCust?null:subsOf(cust.id).filter(s=>endOf(s)<d&&remOf(s)>0).pop();
- const bill={...base,type:'pkg',customerId:cust.id,custName:cust.name,lines,pieces,allocs,snap,createdSubs:newSubs.map(s=>s.id)};
+ const bill={...base,type:'pkg',customerId:cust.id,custName:cust.name,lines,pieces,allocs,snap,accMode:F.accMode==='split'?'split':'sum',accText:String(F.accText||'').trim(),createdSubs:newSubs.map(s=>s.id)};
  return{bill,newCust,newSubs,warn:old?`แพ็กเกจเดิม (${thS(old.start)} – ${thS(endOf(old))}) หมดอายุแล้ว เหลือ ${remOf(old)} ชิ้นที่ไม่ได้ใช้`:'',askRenew,err:!pieces?'ยังไม่ได้ใส่จำนวนผ้า':blocked?`ผ้าเกินแพ็กเกจ ${pieces-rem} ชิ้น — ลูกค้านี้ไม่ได้ตั้งต่อแพ็กเกจอัตโนมัติ`:''};
 }
 
 /* ---------- the paper bill ---------- */
 function bdLine(l){const u=esc(l.unit||'ชิ้น');return num(l.mult)===1?`${esc(l.label)} ${l.qty} ${u}`:`${esc(l.label)} ${l.qty} ${u} (นับ${u}ละ ${l.mult} ชิ้น) = ${l.pieces} ชิ้น`}
+/* ยอดสะสม: แต่ละครั้งที่ส่งในแพ็กเกจนี้ (ส่วนที่ยกมาจากแพ็กเกจเก่า = สีเขียว) */
+function accParts(s){const L=Object.values(S.bills).filter(b=>(b.allocs||[]).some(a=>a.subId===s.id)).sort((a,b)=>String(a.received).localeCompare(String(b.received))||num(a.createdAt)-num(b.createdAt)).map(b=>({n:b.allocs.filter(a=>a.subId===s.id).reduce((t,a)=>t+num(a.pieces),0),old:b.allocs[0].subId!==s.id}));if(num(s.adj))L.unshift({n:num(s.adj)});return L}
+const accTxt=t=>esc(t).replace(/\[([^\]]*)\]/g,'<span class="g">$1</span>');
+function accHtml(b){const s=b.snap;if(!s)return'';if(b.accText)return accTxt(b.accText);
+ if(b.accMode==='split'){const P=Array.isArray(s.prevParts)?s.prevParts:(s.prevUsed?[{n:s.prevUsed}]:[]);if(P.length)return P.map((p,i)=>{const sg=i?(num(p.n)<0?'−':'+'):(num(p.n)<0?'−':''),v=Math.abs(num(p.n));return sg+(p.old?`<span class="g">${v}</span>`:v)}).join('')+`+${b.pieces} = ${s.accum}`}
+ return s.overflow&&s.prevUsed?`${s.prevUsed}+${b.pieces} = ${s.accum}`:String(s.accum)}
 function fitR(){document.querySelectorAll('.rfit').forEach(f=>{const r=f.firstElementChild;if(!r||f.closest('.rsave'))return;const w=f.clientWidth;if(!w)return;const s=Math.min(1,w/600);r.style.transform=s<1?`scale(${s})`:'';f.style.height=s<1?Math.ceil(r.offsetHeight*s)+'px':''})}
 addEventListener('resize',fitR);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitR);
 function receipt(b){
@@ -481,7 +489,7 @@ function receipt(b){
   <tr><td>${esc(s?s.service:'ซัก-รีด')} <i>${s?`แพ็กเกจ ${money(s.price)} บาท`:''}</i></td><td class="c"><i>${s?s.cap:''}</i> ชิ้น</td><td class="c"><i>${b.pieces||''}</i></td></tr></table>`;
   const multi=b.lines.some(l=>num(l.mult)>1),bd=multi?b.lines.map(l=>`<div>${bdLine(l)}${l.note?`<small>หมายเหตุ: ${esc(l.note)}</small>`:''}</div>`).join('')+`<div><b>รวม ${b.pieces} ชิ้น</b></div>`:b.lines.filter(l=>l.note).map(l=>`<div>${esc(l.label)}<small>หมายเหตุ: ${esc(l.note)}</small></div>`).join('');
   const ov=s&&s.overflow;
-  h+=`<div class="rb${bd?'':' one'}"><div class="l"><div>ยอดใช้ <i>${b.pieces||''}</i> ชิ้น</div><div>ยอดสะสม <i>${s?(ov&&s.prevUsed?`${s.prevUsed}+${b.pieces} = ${s.accum}`:s.accum):''}</i> ชิ้น</div><div>ยอดคงเหลือ <i>${s&&!ov?(s.remain>0?s.remain:'-'):''}</i> ชิ้น</div></div><div class="bd">${bd}</div>`;
+  h+=`<div class="rb${bd?'':' one'}"><div class="l"><div>ยอดใช้ <i>${b.pieces||''}</i> ชิ้น</div><div class="acc">ยอดสะสม <i>${accHtml(b)}</i> ชิ้น</div><div>ยอดคงเหลือ <i>${s&&!ov?(s.remain>0?s.remain:'-'):''}</i> ชิ้น</div></div><div class="bd">${bd}</div>`;
   if(s&&s.opened)h+=`<div class="ovf">เปิดแพ็กเกจใหม่ ${money(s.opened.price)} บาท</div>`;
   h+=`</div>`;
  }
@@ -494,7 +502,7 @@ function billText(b){
  if(b.type==='walk'){walkLines(b.walk.lines).forEach(l=>L.push(`- ${l.label}${svcPub(l)?` (${svcPub(l)})`:''} ${l.special?'':`${l.qty} x ${l.price} `}= ${money(l.amount)} บาท${l.note?` [${l.note}]`:''}`));L.push(`รวม ${b.pieces} ชิ้น ${money(b.walk.total)} บาท (${b.paid?'ชำระแล้ว':'ยังไม่ชำระ'})`)}
  else{const s=b.snap;L.push(`${s.service} ${s.pkgName} (${s.cap} ชิ้น)`,`ระยะเวลา ${thS(s.start)} - ${thS(s.end)}${s.bonus?` (บวกชดเชย ${s.bonus} วัน)`:''}`);
   b.lines.forEach(l=>L.push('- '+(num(l.mult)===1?`${l.label} ${l.qty} ${l.unit}`:`${l.label} ${l.qty} ${l.unit} (นับ${l.unit}ละ ${l.mult}) = ${l.pieces} ชิ้น`)+(l.note?` [${l.note}]`:'')));
-  L.push(`ยอดใช้ ${b.pieces} ชิ้น | ยอดสะสม ${s.accum} ชิ้น`);
+  L.push(`ยอดใช้ ${b.pieces} ชิ้น | ยอดสะสม ${accHtml(b).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'")} ชิ้น`);
   if(!s.overflow)L.push(`ยอดคงเหลือ ${s.remain} ชิ้น`);
   if(s.unpaid)L.push(`ค้างชำระ ${money(s.unpaid)} บาท`)}
  if(b.note)L.push('หมายเหตุ: '+b.note);
@@ -599,6 +607,8 @@ function vNew(){
  <div class="two"><label class="f"><span>วันรับผ้า</span><input type="date" data-f="received" value="${esc(F.received)}"></label><label class="f"><span>วันส่งคืน</span><input type="date" data-f="ret" value="${esc(F.ret)}"></label></div>
  <div class="two"><div class="f"><span>ตะกร้า (ใบ)</span>${stepper('baskets',F.baskets)}</div><div class="f"><span>ไม้แขวน (อัน)</span>${stepper('hangers',F.hangers)}</div></div>
  <h2 style="margin-top:8px">${F.type==='pkg'?'นับผ้า':'รายการผ้า'}</h2>${items}
+ ${F.type==='pkg'?`<div class="accb" style="margin-top:16px"><span>ยอดสะสมในบิล</span><div class="seg"><button type="button" data-act="accm" data-k="sum" class="${F.accMode!=='split'?'on':''}">ยอดรวม (25)</button><button type="button" data-act="accm" data-k="split" class="${F.accMode==='split'?'on':''}">แยกแต่ละครั้ง (8+17 = 25)</button></div></div>
+ ${isAdmin?`<label class="f" style="margin-top:10px"><span>แก้ข้อความยอดสะสมเอง (Admin) — เว้นว่าง = ใช้แบบด้านบน</span><input data-f="accText" value="${esc(F.accText)}" placeholder="เช่น 8+17+[8 ล่าสุด] = 33"><small class="mute">ใส่ [ ] รอบตัวเลขที่ยกมาจากแพ็กเกจเก่า จะแสดงเป็นสีเขียว</small></label>`:''}`:''}
  <label class="f" style="margin-top:16px"><span>หมายเหตุในบิล (แสดงตัวแดงในบิล)</span><textarea data-f="note" rows="3" class="noteRed">${esc(F.note)}</textarea></label>
  <div class="acts"><button class="pri" data-act="save" style="flex:1">${F.editId?'บันทึกการแก้ไข':'บันทึกบิล'}</button>${F.editId?'':'<button data-act="reset">ล้างฟอร์ม</button>'}</div></div>
  <div class="stick"><div id="prev"></div><div class="msg" id="msg"></div></div></div>`;
@@ -778,7 +788,7 @@ function openCustForm(){modal(`<h2 style="font-size:22px;margin-bottom:12px">เ
 function openBill(id){const b=S.bills[id];if(!b)return;
  const latest=b.type==='walk'||!billsOf(b.customerId).some(x=>x.type==='pkg'&&num(x.createdAt)>num(b.createdAt));
  const s=b.snap,pay=b.type==='walk'?(b.paid?`<b style="color:var(--green)">ชำระแล้ว</b>${b.paidAt?` (${thS(b.paidAt)})`:''}`:'<b style="color:var(--red)">ยังไม่ชำระ</b>'):[s&&s.opened?`เปิดแพ็กเกจใหม่ ${money(s.opened.price)} บาท · ${s.opened.paid?'<b style="color:var(--green)">ชำระแล้ว</b>':'<b style="color:var(--red)">ค้างชำระ</b>'}`:'',s&&s.unpaid?`<b style="color:var(--red)">ค้างชำระค่าแพ็กเกจใหม่ ${money(s.unpaid)} บาท</b>`:''].filter(Boolean).join('<br>');
- modal(receipt(b)+`${pay?`<div class="info" style="margin:10px 0 0">สถานะชำระเงิน (แสดงในแอปเท่านั้น): ${pay}</div>`:''}<p class="small mute" style="margin:10px 0 0">ส่งให้ลูกค้า: กด "บันทึกรูป" เก็บรูปบิลลงเครื่อง แล้วส่งใน LINE</p><div class="brow">${latest?`<button class="dan" data-act="delbill" data-id="${esc(b.id)}">ลบบิล</button>`:''}${b.type==='walk'?`<button data-act="billpaid" data-id="${esc(b.id)}" class="${b.paid?'':'dan'}">${b.paid?'ยกเลิกชำระ':'ชำระแล้ว'}</button>`:''}<button data-act="saveimg" data-id="${esc(b.id)}">บันทึกรูป</button>${b.status!=='done'||isAdmin?`<button data-act="done" data-id="${esc(b.id)}">${b.status==='done'?'ยกเลิกส่งคืน':'ส่งคืนแล้ว'}</button>`:''}<button class="pri" data-act="close">ปิด</button></div>`);fitR()}
+ modal(receipt(b)+`${pay?`<div class="info" style="margin:10px 0 0">สถานะชำระเงิน (แสดงในแอปเท่านั้น): ${pay}</div>`:''}${b.type==='pkg'?`<div class="accb"><span>ยอดสะสม</span><div class="seg"><button data-act="baccm" data-k="sum" data-id="${esc(b.id)}" class="${b.accMode!=='split'&&!b.accText?'on':''}">รวม</button><button data-act="baccm" data-k="split" data-id="${esc(b.id)}" class="${b.accMode==='split'&&!b.accText?'on':''}">แยกครั้ง</button>${isAdmin?`<button data-act="bacct" data-id="${esc(b.id)}" class="${b.accText?'on':''}">แก้เอง</button>`:''}</div></div>`:''}<p class="small mute" style="margin:10px 0 0">ส่งให้ลูกค้า: กด "บันทึกรูป" เก็บรูปบิลลงเครื่อง แล้วส่งใน LINE</p><div class="brow">${latest?`<button class="dan" data-act="delbill" data-id="${esc(b.id)}">ลบบิล</button>`:''}${b.type==='walk'?`<button data-act="billpaid" data-id="${esc(b.id)}" class="${b.paid?'':'dan'}">${b.paid?'ยกเลิกชำระ':'ชำระแล้ว'}</button>`:''}<button data-act="saveimg" data-id="${esc(b.id)}">บันทึกรูป</button>${b.status!=='done'||isAdmin?`<button data-act="done" data-id="${esc(b.id)}">${b.status==='done'?'ยกเลิกส่งคืน':'ส่งคืนแล้ว'}</button>`:''}<button class="pri" data-act="close">ปิด</button></div>`);fitR()}
 
 let h2cP=null;const loadH2C=()=>h2cP||(h2cP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=()=>res(window.html2canvas);sc.onerror=()=>{h2cP=null;rej(new Error('load'))};document.head.appendChild(sc)}));
 async function saveBillImg(id){const b=S.bills[id];if(!b)return;toast('กำลังสร้างรูปบิล…');
@@ -813,6 +823,10 @@ document.addEventListener('click',async e=>{
  if(act==='type'){F.type=a.dataset.t;F.custName='';F.saveCust=false;render();return}
  if(act==='addsp'){F.specials.push({label:'',unit:'ตัว',mult:2,qty:1,note:''});render();return}
  if(act==='rmsp'){F.specials.splice(num(a.dataset.i),1);render();return}
+ if(act==='accm'){F.accMode=a.dataset.k==='split'?'split':'sum';try{localStorage.setItem('yaisomAcc',F.accMode)}catch(x){}render();return}
+ if(act==='baccm'){if(!guard())return;const b=S.bills[id];if(!b)return;const k=a.dataset.k==='split'?'split':'sum';if(b.accText&&!isAdmin)return toast('Admin แก้ข้อความยอดสะสมของบิลนี้ไว้');if((b.accMode||'sum')!==k||b.accText)await put('bills',{...b,accMode:k,accText:''});openBill(id);return}
+ if(act==='bacct'){if(!isAdmin)return;const b=S.bills[id];if(!b)return;modal(`<h2 style="font-size:20px">แก้ข้อความยอดสะสม</h2><p class="small mute" style="margin:0 0 10px">${esc(b.custName)} · รับ ${thS(b.received)} · อัตโนมัติ: ${accHtml({...b,accText:''})}</p><label class="f"><span>ข้อความยอดสะสม</span><input id="accIn" value="${esc(b.accText||'')}" placeholder="เช่น 8+17+[8 ล่าสุด] = 33"></label><p class="small mute" style="margin:-4px 0 0">ใส่ [ ] รอบตัวเลขที่ยกมาจากแพ็กเกจเก่า จะแสดงเป็นสีเขียว · เว้นว่าง = กลับไปใช้แบบอัตโนมัติ</p><div class="acts"><button data-act="bill" data-id="${esc(id)}">ยกเลิก</button><button class="pri" data-act="baccs" data-id="${esc(id)}">บันทึก</button></div>`);setTimeout(()=>$('#accIn')&&$('#accIn').focus(),50);return}
+ if(act==='baccs'){if(!isAdmin||!guard())return;const b=S.bills[id];if(!b)return;const v=($('#accIn').value||'').trim();if(v!==(b.accText||'')){await put('bills',{...b,accText:v});log('bill',`แก้ยอดสะสมบิล ${bRef(b)} · ${b.custName} · ${v||'(ใช้แบบอัตโนมัติ)'}`)}openBill(id);toast('บันทึกแล้ว');return}
  if(act==='pkgpick'){F.newPkg=id;updCust();updPrev();return}
  if(act==='reset'){F=newF();render();return}
  if(act==='canceledit'){F=newF();render();return}
