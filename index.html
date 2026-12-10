@@ -177,7 +177,7 @@ input[type=date]{min-width:0}
 <header class="top">
  <div class="row">
   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="3" width="40" height="42" rx="7" fill="#fff"/><rect x="9" y="8" width="8" height="4" rx="2" fill="#0b4fa8"/><circle cx="38" cy="10" r="2" fill="#ffd400"/><circle cx="24" cy="28" r="12" fill="#0b4fa8"/><circle cx="24" cy="28" r="8.5" fill="#6fb4ff"/><path d="M15.5 29c3-2.5 5.5 2.5 8.5 0s5.5 2.5 8.5 0v3a8.5 8.5 0 0 1-17 0z" fill="#fff" opacity=".85"/></svg>
-  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.6.7</div></div>
+  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.6.8</div></div>
   <div id="who" style="margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px"></div>
  </div>
  <nav id="nav">
@@ -195,7 +195,11 @@ input[type=date]{min-width:0}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0f1b2d;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:92vw}
 #toast.on{opacity:1}
 /* the paper bill: stays paper-white in both themes */
-.rcpt{background:#fff;color:#111;border:2px solid #111;font-family:Sarabun,sans-serif;font-size:15px;max-width:600px;margin:auto;color-scheme:light}
+/* Ver.1.6.8: บิลกว้างคงที่ 600px เสมอ (เท่ารูปที่บันทึก) แล้วย่อทั้งใบให้พอดีจอ — ตัดบรรทัดเหมือนรูปทุกจุด */
+.rfit{width:100%;max-width:600px;margin:auto;overflow:hidden}
+.rfit>.rcpt{transform-origin:0 0}
+.rcpt{background:#fff;color:#111;border:2px solid #111;font-family:Sarabun,sans-serif;font-size:15px;width:600px;max-width:none;margin:0;color-scheme:light;box-sizing:border-box}
+.rcpt table{font-size:inherit}
 .rh{text-align:center;border-bottom:2px solid #111;padding:8px 10px;font-size:14px}.rh b{font-size:15px}
 .rh u{font-weight:700}
 .rr{display:flex;gap:6px;align-items:baseline;padding:5px 10px;flex-wrap:wrap}
@@ -203,7 +207,6 @@ input[type=date]{min-width:0}
 .rr i{flex:1 1 70px;border-bottom:1px dotted #777;padding:0 6px;min-height:1.4em}
 .rr i.sm{flex:0 1 70px;text-align:center}
 .rr.bring{flex-wrap:nowrap;white-space:nowrap}.rr.bring i.sm{flex:0 0 60px;padding:0 2px}
-@media(max-width:480px){.rr.bring{font-size:12.5px;gap:4px}.rr.bring i.sm{flex:0 0 32px}}
 .rr .no{margin-left:auto;font-size:13px;color:#555}
 .rt{width:100%;border-collapse:collapse;margin-top:6px}
 .rt th,.rt td{border:1.5px solid #111;padding:7px 8px;text-align:start}
@@ -217,7 +220,9 @@ input[type=date]{min-width:0}
 .rnote{padding:0 10px 10px;font-size:14px;color:#c8102e;font-weight:600}
 .rb .l div{white-space:nowrap}
 .rb.one{grid-template-columns:minmax(0,1fr)!important}
-@media(max-width:480px){.rcpt{font-size:14px}.rb{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:6px}.rb .l i{min-width:38px}.rb .bd{font-size:13px}}
+.cnw{flex:1;min-width:0;display:grid;gap:2px}
+.cunit{min-height:34px!important;height:34px;padding:2px 6px!important;font-size:16px;color:var(--mute);border-radius:8px}
+.cunit.ou{color:var(--blue);font-weight:600}
 </style>
 <div class="ov" id="ov"><div class="box" id="box"></div></div>
 <div id="toast"></div>
@@ -261,7 +266,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const $=s=>document.querySelector(s);
 
 /* ---------- auto update: ทุกครั้งที่อัปไฟล์ใหม่ขึ้น GitHub ให้เพิ่มเลข APP_VER ---------- */
-const APP_VER='1.6.7';
+const APP_VER='1.6.8';
 (()=>{const sub=document.getElementById('shopSub');if(sub)sub.textContent='ระบบแพ็กเกจและบิลร้านซักรีด · Ver.'+APP_VER;
  if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
  const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
@@ -389,12 +394,20 @@ function billToF(b){const f=newF();Object.assign(f,{editId:b.id,type:b.type,cust
  if(b.type==='walk'){(b.walk&&b.walk.lines||[]).forEach(l=>{const sv={wash:!!(l.wash||l.whard),whard:false,iron:!!(l.iron||l.hard),hard:false};let w=null,n=null;if(!l.special)for(const g of prOn()){const m=nmOn(g).find(x=>x.label===l.label);if(m&&!f.walk[m.id]&&(!f.walkSvc[g.id]||JSON.stringify(f.walkSvc[g.id])===JSON.stringify(sv))){w=g;n=m;break}}
    if(w){f.walk[n.id]=String(l.qty);f.walkSvc[w.id]=sv}else f.walkSp.push({label:l.label,qty:String(l.qty||1),price:String(l.price||(l.qty?l.amount/l.qty:l.amount)),note:l.note||'',...sv})});
   f.walkPaid=!!b.paid;f.walkPaidAt=b.paidAt||today()}
- else(b.lines||[]).forEach(l=>{const c=!l.special&&S.settings.counts.find(x=>x.label===l.label&&num(x.mult)===num(l.mult)&&x.on!==false);if(c)f.items[c.id]=String(num(f.items[c.id])+num(l.qty));else f.specials.push({label:l.label,mult:String(l.mult),qty:String(l.qty),note:l.note||''})});
+ else(b.lines||[]).forEach(l=>{const c=!l.special&&S.settings.counts.find(x=>x.label===l.label&&num(x.mult)===num(l.mult)&&x.on!==false);if(c)f.items[c.id]=String(num(f.items[c.id])+num(l.qty));else f.specials.push({label:l.label,unit:l.unit||'ตัว',mult:String(l.mult),qty:String(l.qty),note:l.note||''})});
  return f}
 const laterPkg=b=>b.type==='pkg'&&billsOf(b.customerId).some(x=>x.type==='pkg'&&x.id!==b.id&&num(x.createdAt)>num(b.createdAt));
 function newF(){return{type:'pkg',custName:'',phone:'',received:today(),ret:addDays(today(),2),baskets:'',hangers:'',items:{},specials:[],walk:{},walkSvc:{},walkSp:[],walkPaid:false,walkPaidAt:today(),saveCust:false,forceRenew:false,newPkg:'',newStart:'',newPaid:true,newPaidAt:today(),note:'',autoNote:'',intakeId:'',editId:''}}
 
 const cntOn=()=>S.settings.counts.filter(c=>c.on!==false);
+/* หน่วยของรายการนับผ้า: ตัว / ชิ้น / ชุด / อื่นๆ (ใส่เอง) — ค่าเดิมที่ยังไม่ได้ตั้ง: นับ 1 ชิ้น = "ชิ้น", อื่นๆ = "ตัว" */
+const UNITS=['ตัว','ชิ้น','ชุด'];
+const unitOf=c=>String(c&&c.unit||'').trim()||(num(c&&c.mult)===1?'ชิ้น':'ตัว');
+function unitSel(attr,val){val=String(val||'').trim();const own=val&&!UNITS.includes(val);
+ return `<select class="cunit${own?' ou':''}" ${attr} aria-label="หน่วย">${UNITS.map(u=>`<option value="${u}" ${u===val?'selected':''}>${u}</option>`).join('')}${own?`<option value="${esc(val)}" selected>${esc(val)}</option>`:''}<option value="__o">อื่นๆ (ใส่เอง)…</option></select>`}
+let cuT=null;
+function askUnit(t){cuT=t;modal(`<h2 style="font-size:20px">ใส่หน่วยเอง</h2><label class="f"><span>หน่วย</span><input id="cuIn" maxlength="10" placeholder="เช่น ผืน, คู่, ใบ"></label><div class="acts"><button data-act="cuno">ยกเลิก</button><button class="pri" data-act="cuok">ใช้หน่วยนี้</button></div>`);setTimeout(()=>$('#cuIn')&&$('#cuIn').focus(),50)}
+function cuRedraw(){if(view==='settings')sdRedraw();else render()}
 const prOn=()=>S.settings.prices.filter(w=>w.on!==false);
 const nmOn=w=>(w.names||[]).filter(n=>n.on!==false);
 const closedW=new Set();let wPage=0;
@@ -424,8 +437,8 @@ function buildBill(F){
   const bill={...base,type:'walk',customerId:cust?cust.id:'',custName:name||'ลูกค้าทั่วไป',walk:{lines,total:lines.reduce((t,l)=>t+l.amount,0)},pieces:lines.reduce((t,l)=>t+l.qty,0),allocs:[],paid:!!F.walkPaid,paidAt:F.walkPaid?(F.walkPaidAt||today()):''};
   return{bill,newCust,newSubs:[],warn:miss.length?`ยังไม่ได้ตั้งราคาบริการที่เลือก (คิดเป็น 0 บาท): ${miss.join(', ')} — ตั้งราคาได้ที่หน้า ตั้งค่า`:'',err:lines.length?'':'ยังไม่ได้ใส่จำนวนผ้า'};
  }
- const lines=[...cntOn().map(c=>{const mu=num(c.mult)||1;return{label:c.label,unit:mu===1?'ชิ้น':'ตัว',mult:mu,qty:num(F.items[c.id])}}),
-  ...F.specials.map(s=>({label:(s.label||'').trim()||'ผ้าพิเศษ',unit:'ตัว',mult:num(s.mult)||1,qty:num(s.qty),note:(s.note||'').trim(),special:true}))].filter(l=>l.qty>0).map(l=>({...l,pieces:l.qty*l.mult}));
+ const lines=[...cntOn().map(c=>{const mu=num(c.mult)||1;return{label:c.label,unit:unitOf(c),mult:mu,qty:num(F.items[c.id])}}),
+  ...F.specials.map(s=>({label:(s.label||'').trim()||'ผ้าพิเศษ',unit:String(s.unit||'').trim()||'ตัว',mult:num(s.mult)||1,qty:num(s.qty),note:(s.note||'').trim(),special:true}))].filter(l=>l.qty>0).map(l=>({...l,pieces:l.qty*l.mult}));
  const pieces=lines.reduce((t,l)=>t+l.pieces,0);
  if(!cust)return{bill:{...base,type:'pkg',custName:'',lines,pieces,allocs:[],snap:null},newSubs:[],err:'เลือกลูกค้าแพ็กเกจ (เพิ่มลูกค้าใหม่ได้ที่หน้า ลูกค้า)'};
  let cur=newCust?null:activeSub(cust.id,d),opened=null;const newSubs=[];
@@ -448,10 +461,12 @@ function buildBill(F){
 }
 
 /* ---------- the paper bill ---------- */
-function bdLine(l){return num(l.mult)===1?`${esc(l.label)} ${l.qty} ชิ้น`:`${esc(l.label)} ${l.qty} ${l.unit} (นับ${l.unit}ละ ${l.mult} ชิ้น) = ${l.pieces} ชิ้น`}
+function bdLine(l){const u=esc(l.unit||'ชิ้น');return num(l.mult)===1?`${esc(l.label)} ${l.qty} ${u}`:`${esc(l.label)} ${l.qty} ${u} (นับ${u}ละ ${l.mult} ชิ้น) = ${l.pieces} ชิ้น`}
+function fitR(){document.querySelectorAll('.rfit').forEach(f=>{const r=f.firstElementChild;if(!r||f.closest('.rsave'))return;const w=f.clientWidth;if(!w)return;const s=Math.min(1,w/600);r.style.transform=s<1?`scale(${s})`:'';f.style.height=s<1?Math.ceil(r.offsetHeight*s)+'px':''})}
+addEventListener('resize',fitR);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitR);
 function receipt(b){
  const sh=S.settings.shop;
- let h=`<div class="rcpt"><div class="rh"><b>${esc(sh.name)} (Tel : ${esc(sh.phone)} Line ID : ${esc(sh.line)})</b><div>${esc(sh.hours)}</div></div>
+ let h=`<div class="rfit"><div class="rcpt"><div class="rh"><b>${esc(sh.name)} (Tel : ${esc(sh.phone)} Line ID : ${esc(sh.line)})</b><div>${esc(sh.hours)}</div></div>
  <div class="rr"><span>ชื่อลูกค้า</span><i>${esc(b.custName)}</i></div>
  <div class="rr"><span>วันรับผ้า</span><i>${dot(b.received)}</i><span>วันส่งคืน</span><i>${dot(b.ret)}</i></div>
  <div class="rr bring"><span>สิ่งที่นำมาด้วย : ตะกร้า</span><i class="sm">${b.baskets||''}</i><span>ใบ , ไม้แขวน</span><i class="sm">${b.hangers||''}</i><span>อัน</span></div>`;
@@ -471,14 +486,14 @@ function receipt(b){
   h+=`</div>`;
  }
  if(b.note)h+=`<div class="rnote">หมายเหตุ: ${esc(b.note)}</div>`;
- return h+`</div>`;
+ return h+`</div></div>`;
 }
 function billText(b){
  const sh=S.settings.shop,L=[`${sh.name}`,`ลูกค้า: ${b.custName}`,`วันรับผ้า ${dot(b.received)}  วันส่งคืน ${dot(b.ret)}`];
  if(b.baskets||b.hangers)L.push(`ตะกร้า ${b.baskets||0} ใบ, ไม้แขวน ${b.hangers||0} อัน`);
  if(b.type==='walk'){walkLines(b.walk.lines).forEach(l=>L.push(`- ${l.label}${svcPub(l)?` (${svcPub(l)})`:''} ${l.special?'':`${l.qty} x ${l.price} `}= ${money(l.amount)} บาท${l.note?` [${l.note}]`:''}`));L.push(`รวม ${b.pieces} ชิ้น ${money(b.walk.total)} บาท (${b.paid?'ชำระแล้ว':'ยังไม่ชำระ'})`)}
  else{const s=b.snap;L.push(`${s.service} ${s.pkgName} (${s.cap} ชิ้น)`,`ระยะเวลา ${thS(s.start)} - ${thS(s.end)}${s.bonus?` (บวกชดเชย ${s.bonus} วัน)`:''}`);
-  b.lines.forEach(l=>L.push('- '+(l.mult===1&&!l.special?`${l.label} ${l.qty} ${l.unit}`:`${l.label} ${l.qty} ${l.unit} (นับ${l.unit}ละ ${l.mult}) = ${l.pieces} ชิ้น`)+(l.note?` [${l.note}]`:'')));
+  b.lines.forEach(l=>L.push('- '+(num(l.mult)===1?`${l.label} ${l.qty} ${l.unit}`:`${l.label} ${l.qty} ${l.unit} (นับ${l.unit}ละ ${l.mult}) = ${l.pieces} ชิ้น`)+(l.note?` [${l.note}]`:'')));
   L.push(`ยอดใช้ ${b.pieces} ชิ้น | ยอดสะสม ${s.accum} ชิ้น`);
   if(!s.overflow)L.push(`ยอดคงเหลือ ${s.remain} ชิ้น`);
   if(s.unpaid)L.push(`ค้างชำระ ${money(s.unpaid)} บาท`)}
@@ -544,7 +559,7 @@ function stepper(k,v){return `<div class="stp"><button type="button" data-act="s
 function wSum(w){const q=nmOn(w).reduce((t,n)=>t+num(F.walk[n.id]),0);return q?`${q} ตัว · ${money(q*unitPrice(w,svcOf(F,w)))} ฿`:''}
 function updWalk(){document.querySelectorAll('[data-wn]').forEach(el=>{el.checked=num(F.walk[el.dataset.wn])>0});prOn().forEach(w=>{const el=document.querySelector(`[data-wgs="${CSS.escape(w.id)}"]`);if(el)el.textContent=wSum(w)})}
 const wspTot=x=>`รวม ${money((num(x.qty)||1)*num(x.price))} บาท`;
-function gSum(g){const q=g.items.reduce((t,c)=>t+num(F.items[c.id]),0);return q?`${q} ตัว = ${q*g.m} ชิ้น`:''}
+function gSum(g){const on=g.items.filter(c=>num(F.items[c.id])>0),q=on.reduce((t,c)=>t+num(F.items[c.id]),0);if(!q)return'';const us=[...new Set(on.map(unitOf))];return `${q} ${us.length===1?us[0]:'รายการ'} = ${q*g.m} ชิ้น`}
 function updGroups(){document.querySelectorAll('[data-ci]').forEach(el=>{el.checked=num(F.items[el.dataset.ci])>0});
  groupsOf(cntOn()).forEach(g=>{const el=document.querySelector(`[data-gs="${g.m}"]`);if(el)el.textContent=gSum(g)})}
 function vNew(){
@@ -552,11 +567,12 @@ function vNew(){
  let items='';
  if(F.type==='pkg'){
   items=groupsOf(cntOn()).map(g=>`<details class="cg" data-g="${g.m}" ${g.m===1||openG.has(g.m)||g.items.some(c=>num(F.items[c.id])>0)?'open':''}><summary><b>นับ ${g.m} ชิ้น</b><span class="cgs" data-gs="${g.m}">${gSum(g)}</span></summary>
-   ${g.items.map(c=>`<div class="item ci"><label class="cl"><input type="checkbox" class="ck" data-ci="${esc(c.id)}" ${num(F.items[c.id])>0?'checked':''}><b>${esc(c.label)}</b></label>${stepper('items.'+c.id,F.items[c.id]||'')}</div>`).join('')}</details>`).join('')+`
+   ${g.items.map(c=>`<div class="item ci"><label class="cl"><input type="checkbox" class="ck" data-ci="${esc(c.id)}" ${num(F.items[c.id])>0?'checked':''}><b>${esc(c.label)} <span class="mute small" style="font-weight:400">(${esc(unitOf(c))})</span></b></label>${stepper('items.'+c.id,F.items[c.id]||'')}</div>`).join('')}</details>`).join('')+`
   <h3 style="font-size:17px;margin-top:16px">ผ้าอื่นๆ (ไม่อยู่ในรายการ)</h3>
   ${F.specials.map((s,i)=>`<div class="sp">
-   <div class="r"><label class="f"><span>ชื่อรายการ</span><input data-sp="${i}" data-k="label" value="${esc(s.label)}" placeholder="เช่น ผ้านวม"></label><label class="f"><span>นับตัวละ (ชิ้น)</span><input inputmode="numeric" data-sp="${i}" data-k="mult" value="${esc(s.mult)}"></label></div>
-   <div class="r"><label class="f"><span>หมายเหตุ</span><input data-sp="${i}" data-k="note" value="${esc(s.note)}" placeholder="เช่น มีคราบ, ผ้าไหม"></label><label class="f"><span>จำนวน (ตัว)</span><input inputmode="numeric" data-sp="${i}" data-k="qty" value="${esc(s.qty)}"></label></div>
+   <div class="r"><label class="f"><span>ชื่อรายการ</span><input data-sp="${i}" data-k="label" value="${esc(s.label)}" placeholder="เช่น ผ้านวม"></label><label class="f"><span>หน่วย</span>${unitSel(`data-spu="${i}"`,s.unit||'ตัว')}</label></div>
+   <div class="r"><label class="f"><span>นับ${esc(String(s.unit||'').trim()||'ตัว')}ละ (ชิ้น)</span><input inputmode="numeric" data-sp="${i}" data-k="mult" value="${esc(s.mult)}"></label><label class="f"><span>จำนวน (${esc(String(s.unit||'').trim()||'ตัว')})</span><input inputmode="numeric" data-sp="${i}" data-k="qty" value="${esc(s.qty)}"></label></div>
+   <label class="f"><span>หมายเหตุ</span><input data-sp="${i}" data-k="note" value="${esc(s.note)}" placeholder="เช่น มีคราบ, ผ้าไหม"></label>
    <button type="button" class="dan" data-act="rmsp" data-i="${i}">ลบรายการนี้</button></div>`).join('')}
   <button type="button" data-act="addsp" style="margin-top:8px">+ เพิ่มผ้าอื่นๆ</button>`;
  }else{
@@ -607,7 +623,7 @@ function updCust(soft){
 function autoNoteOf(r){const s=r.bill&&r.bill.snap;if(!s||!s.overflow||!s.next)return'';const n=s.next;
  return n.count>1?`เกิน ${s.overflow} ชิ้น ขึ้นแพ็กเกจใหม่ ${n.count} แพ็กเกจ คงเหลือ ${s.remain} ชิ้น ระยะเวลาแพ็กเกจใหม่ ${thS(n.start)} - ${thS(n.end)}`:`เกิน ${s.overflow} ชิ้น ขึ้นแพ็กเกจใหม่ ${n.cap} - ${s.overflow} = คงเหลือ ${s.remain} ชิ้น ระยะเวลาแพ็กเกจใหม่ ${thS(n.start)} - ${thS(n.end)}`}
 function updPrev(){let r=buildBill(F);const an=r.bill.type==='pkg'?autoNoteOf(r):'';
- if(an!==F.autoNote){const cur=(F.note||'').trim();if(!cur||cur===F.autoNote){F.note=an;const ta=document.querySelector('textarea[data-f=note]');if(ta&&document.activeElement!==ta)ta.value=an;r=buildBill(F)}F.autoNote=an}$('#prev').innerHTML=receipt(r.bill);$('#msg').innerHTML=(r.err?`<div class="e">• ${esc(r.err)}</div>`:'')+(r.askRenew?`<label style="display:flex;gap:8px;align-items:center;min-height:44px;font-weight:600"><input type="checkbox" class="ck" data-f="forceRenew" ${F.forceRenew?'checked':''}> ต่อแพ็กเกจใหม่ให้สำหรับบิลนี้</label>`:'')+(r.warn?`<div class="w">• ${esc(r.warn)}</div>`:'')+(!r.err&&r.bill.type==='pkg'&&r.bill.snap.overflow?`<div class="w">• ผ้าเกินแพ็กเกจ ระบบจะเปิดแพ็กเกจใหม่ให้อัตโนมัติ (ค้างชำระจนกว่าจะกดรับเงิน) และใส่ข้อความในหมายเหตุให้แล้ว แก้ไขได้</div>`:'')}
+ if(an!==F.autoNote){const cur=(F.note||'').trim();if(!cur||cur===F.autoNote){F.note=an;const ta=document.querySelector('textarea[data-f=note]');if(ta&&document.activeElement!==ta)ta.value=an;r=buildBill(F)}F.autoNote=an}$('#prev').innerHTML=receipt(r.bill);fitR();$('#msg').innerHTML=(r.err?`<div class="e">• ${esc(r.err)}</div>`:'')+(r.askRenew?`<label style="display:flex;gap:8px;align-items:center;min-height:44px;font-weight:600"><input type="checkbox" class="ck" data-f="forceRenew" ${F.forceRenew?'checked':''}> ต่อแพ็กเกจใหม่ให้สำหรับบิลนี้</label>`:'')+(r.warn?`<div class="w">• ${esc(r.warn)}</div>`:'')+(!r.err&&r.bill.type==='pkg'&&r.bill.snap.overflow?`<div class="w">• ผ้าเกินแพ็กเกจ ระบบจะเปิดแพ็กเกจใหม่ให้อัตโนมัติ (ค้างชำระจนกว่าจะกดรับเงิน) และใส่ข้อความในหมายเหตุให้แล้ว แก้ไขได้</div>`:'')}
 
 function custCard(c){const s=shownSub(c.id),stt=subState(s);const r=s?remOf(s):0;return `<button class="cc card ${selCust===c.id?'on':''}" data-act="cust" data-id="${esc(c.id)}"><h3><span>${esc(c.name)}</span><span class="cv" aria-hidden="true">${selCust===c.id?'▴':'▾'}</span></h3><div class="small mute">${s?`${esc(s.name)} · ${esc(s.service)}`:'ไม่มีแพ็กเกจ'} <span class="chip ${stt.k}">${stt.t}</span>${c.autoRenew===false&&c.kind!=='walk'?' <span class="chip amb">ไม่ต่ออัตโนมัติ</span>':''}${c.kind==='walk'?' <span class="chip">รายชิ้น</span>':''}</div>${s?`<div class="meter"><i style="width:${Math.max(0,Math.min(100,(s.cap-r)/s.cap*100))}%"></i></div><div class="small">เหลือ <b>${Math.max(0,r)}</b>/${s.cap} ชิ้น · ถึง ${thS(endOf(s))}</div>`:''}</button>`}
 function vCust(){
@@ -657,8 +673,8 @@ function pkgBox(){sdInit();return SD.pk.map((p,i)=>`<div class="sp"><div style="
 const sdChanged=()=>!!SD&&(JSON.stringify(SD.pk)!==JSON.stringify(S.settings.packages)||JSON.stringify(SD.counts)!==JSON.stringify(S.settings.counts)||JSON.stringify(SD.prices)!==JSON.stringify(S.settings.prices));
 const sdDirty=()=>sdChanged()?'<p class="small" style="color:var(--red);font-weight:700;margin:4px 0 10px">มีการแก้ไขเงื่อนไข/ราคาที่ยังไม่บันทึก — กด "บันทึกการตั้งค่า" ด้านล่าง</p>':'';
 function cntBox(){sdInit();
- return `<p class="small mute" style="margin:0 0 8px">ติ๊ก = เปิดใช้งาน (แสดงในหน้าออกบิล) · แตะที่ชื่อเพื่อเลือกรายการที่จะลบ</p>
- <div class="cgrid">${groupsOf(SD.counts).map(g=>`<div class="ccol"><h3>${g.m} ชิ้น</h3>${g.items.map(c=>`<div class="crow"><input type="checkbox" class="ck" data-con="${esc(c.id)}" ${c.on!==false?'checked':''} aria-label="เปิดใช้งาน ${esc(c.label)}"><button type="button" class="cname ${SD.selC.includes(c.id)?'sel':''}" data-act="csel" data-id="${esc(c.id)}">${esc(c.label)}</button></div>`).join('')}</div>`).join('')}</div>
+ return `<p class="small mute" style="margin:0 0 8px">ติ๊ก = เปิดใช้งาน (แสดงในหน้าออกบิล) · แตะที่ชื่อเพื่อเลือกรายการที่จะลบ · ช่องใต้ชื่อ = หน่วยที่แสดงในบิล</p>
+ <div class="cgrid">${groupsOf(SD.counts).map(g=>`<div class="ccol"><h3>${g.m} ชิ้น</h3>${g.items.map(c=>`<div class="crow"><input type="checkbox" class="ck" data-con="${esc(c.id)}" ${c.on!==false?'checked':''} aria-label="เปิดใช้งาน ${esc(c.label)}"><div class="cnw"><button type="button" class="cname ${SD.selC.includes(c.id)?'sel':''}" data-act="csel" data-id="${esc(c.id)}">${esc(c.label)}</button>${unitSel(`data-cu="${esc(c.id)}"`,unitOf(c))}</div></div>`).join('')}</div>`).join('')}</div>
  <div class="acts" style="margin:10px 0 0"><button type="button" data-act="cadd">+ เพิ่ม</button><button type="button" class="dan" data-act="cdel" ${SD.selC.length?'':'disabled'}>ลบอันที่เลือก${SD.selC.length?` (${SD.selC.length})`:''}</button></div>`}
 const PT={wash:'ซัก',iron:'รีด'};
 function prBox(){sdInit();
@@ -762,12 +778,12 @@ function openCustForm(){modal(`<h2 style="font-size:22px;margin-bottom:12px">เ
 function openBill(id){const b=S.bills[id];if(!b)return;
  const latest=b.type==='walk'||!billsOf(b.customerId).some(x=>x.type==='pkg'&&num(x.createdAt)>num(b.createdAt));
  const s=b.snap,pay=b.type==='walk'?(b.paid?`<b style="color:var(--green)">ชำระแล้ว</b>${b.paidAt?` (${thS(b.paidAt)})`:''}`:'<b style="color:var(--red)">ยังไม่ชำระ</b>'):[s&&s.opened?`เปิดแพ็กเกจใหม่ ${money(s.opened.price)} บาท · ${s.opened.paid?'<b style="color:var(--green)">ชำระแล้ว</b>':'<b style="color:var(--red)">ค้างชำระ</b>'}`:'',s&&s.unpaid?`<b style="color:var(--red)">ค้างชำระค่าแพ็กเกจใหม่ ${money(s.unpaid)} บาท</b>`:''].filter(Boolean).join('<br>');
- modal(receipt(b)+`${pay?`<div class="info" style="margin:10px 0 0">สถานะชำระเงิน (แสดงในแอปเท่านั้น): ${pay}</div>`:''}<p class="small mute" style="margin:10px 0 0">ส่งให้ลูกค้า: กด "บันทึกรูป" เก็บรูปบิลลงเครื่อง แล้วส่งใน LINE</p><div class="brow">${latest?`<button class="dan" data-act="delbill" data-id="${esc(b.id)}">ลบบิล</button>`:''}${b.type==='walk'?`<button data-act="billpaid" data-id="${esc(b.id)}" class="${b.paid?'':'dan'}">${b.paid?'ยกเลิกชำระ':'ชำระแล้ว'}</button>`:''}<button data-act="saveimg" data-id="${esc(b.id)}">บันทึกรูป</button>${b.status!=='done'||isAdmin?`<button data-act="done" data-id="${esc(b.id)}">${b.status==='done'?'ยกเลิกส่งคืน':'ส่งคืนแล้ว'}</button>`:''}<button class="pri" data-act="close">ปิด</button></div>`)}
+ modal(receipt(b)+`${pay?`<div class="info" style="margin:10px 0 0">สถานะชำระเงิน (แสดงในแอปเท่านั้น): ${pay}</div>`:''}<p class="small mute" style="margin:10px 0 0">ส่งให้ลูกค้า: กด "บันทึกรูป" เก็บรูปบิลลงเครื่อง แล้วส่งใน LINE</p><div class="brow">${latest?`<button class="dan" data-act="delbill" data-id="${esc(b.id)}">ลบบิล</button>`:''}${b.type==='walk'?`<button data-act="billpaid" data-id="${esc(b.id)}" class="${b.paid?'':'dan'}">${b.paid?'ยกเลิกชำระ':'ชำระแล้ว'}</button>`:''}<button data-act="saveimg" data-id="${esc(b.id)}">บันทึกรูป</button>${b.status!=='done'||isAdmin?`<button data-act="done" data-id="${esc(b.id)}">${b.status==='done'?'ยกเลิกส่งคืน':'ส่งคืนแล้ว'}</button>`:''}<button class="pri" data-act="close">ปิด</button></div>`);fitR()}
 
 let h2cP=null;const loadH2C=()=>h2cP||(h2cP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=()=>res(window.html2canvas);sc.onerror=()=>{h2cP=null;rej(new Error('load'))};document.head.appendChild(sc)}));
 async function saveBillImg(id){const b=S.bills[id];if(!b)return;toast('กำลังสร้างรูปบิล…');
  let lib;try{lib=await loadH2C()}catch(e){return toast('โหลดตัวสร้างรูปไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต')}
- const w=document.createElement('div');w.style.cssText='position:fixed;left:-10000px;top:0;width:600px;background:#fff;padding:14px';w.innerHTML=receipt(b);document.body.appendChild(w);
+ const w=document.createElement('div');w.className='rsave';w.style.cssText='position:fixed;left:-10000px;top:0;width:628px;background:#fff;padding:14px';w.innerHTML=receipt(b);document.body.appendChild(w);
  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;const cv=await lib(w,{scale:2,backgroundColor:'#ffffff',logging:false});
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const name=`Yaisom-บิล-${String(b.received||'')}-${String(b.custName).replace(/[\\/:*?"<>|\s]+/g,'-')}.png`;
   const file=new File([blob],name,{type:'image/png'});
@@ -787,14 +803,15 @@ const guard=()=>{if(!me){toast('กรุณาเข้าสู่ระบบ
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
  const v=e.target.closest('[data-view]');if(v){view=v.dataset.view;close();render();window.scrollTo(0,0);return}
- if(e.target.id==='ov'){close();if(askRes){askRes(false);askRes=null}if(payRes){payRes(null);payRes=null}return}
+ if(e.target.id==='ov'){close();if(cuT){cuT=null;cuRedraw()}if(askRes){askRes(false);askRes=null}if(payRes){payRes(null);payRes=null}return}
  const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act,id=a.dataset.id;
  if(act==='askok'||act==='askno'){const r=askRes;askRes=null;close();r&&r(act==='askok');return}
  if(act==='payok'||act==='payno'){const r=payRes,d=act==='payok'?($('#payDate').value||today()):null;payRes=null;close();r&&r(d);return}
  if(act==='close')return close();
+ if(act==='cuok'||act==='cuno'){const t=cuT,v=act==='cuok'?($('#cuIn').value||'').trim():'';if(act==='cuok'&&!v)return toast('ใส่หน่วย');cuT=null;close();if(t&&v){if(t.k==='c'){sdInit();const c=SD.counts.find(x=>x.id===t.id);if(c)c.unit=v}else if(F.specials[t.i])F.specials[t.i].unit=v}cuRedraw();return}
  if(act==='step'){const k=a.dataset.k,nv=Math.max(0,num(getPath(k))+num(a.dataset.d));setPath(k,nv?String(nv):'');const inp=a.parentElement.querySelector('input');if(inp)inp.value=nv||'';if(k.startsWith('items.'))updGroups();if(k.startsWith('walk.'))updWalk();updPrev();return}
  if(act==='type'){F.type=a.dataset.t;F.custName='';F.saveCust=false;render();return}
- if(act==='addsp'){F.specials.push({label:'',mult:2,qty:1,note:''});render();return}
+ if(act==='addsp'){F.specials.push({label:'',unit:'ตัว',mult:2,qty:1,note:''});render();return}
  if(act==='rmsp'){F.specials.splice(num(a.dataset.i),1);render();return}
  if(act==='pkgpick'){F.newPkg=id;updCust();updPrev();return}
  if(act==='reset'){F=newF();render();return}
@@ -869,8 +886,8 @@ document.addEventListener('click',async e=>{
  if(act==='pkdel'){pkSync();const p=SD.pk.find(x=>x.id===id);if(!p)return;const used=Object.values(S.subs).filter(x=>x.pkg===id).length;
   if(!await ask(`ลบ ${p.name}?`,'ลบ',[`${p.service} · ${money(p.price)} บาท · ${p.cap} ชิ้น`,...(used?[`แพ็กเกจที่ลูกค้าเปิดไว้แล้ว ${used} รายการยังอยู่เหมือนเดิม`]:[]),'มีผลหลังกด "บันทึกการตั้งค่า"']))return;SD.pk=SD.pk.filter(x=>x.id!==id);sdRedraw();return}
  if(act==='csel'||act==='psel'){sdInit();const L=act==='csel'?SD.selC:SD.selP,i=L.indexOf(id);if(i<0)L.push(id);else L.splice(i,1);sdRedraw();return}
- if(act==='cadd'){modal(`<h2 style="font-size:20px">เพิ่มรายการนับผ้า</h2><label class="f"><span>1. หมวด (นับตัวละกี่ชิ้น)</span><select id="caM">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${n===2?'selected':''}>${n} ชิ้น</option>`).join('')}</select></label><label class="f"><span>2. ชื่อรายการ</span><input id="caL" placeholder="เช่น กระโปรงยาว"></label><div class="acts"><button data-act="close">ยกเลิก</button><button class="pri" data-act="cadd2">3. ยืนยันเพิ่ม</button></div>`);setTimeout(()=>$('#caL')&&$('#caL').focus(),50);return}
- if(act==='cadd2'){sdInit();const lb=$('#caL').value.trim(),m=num($('#caM').value)||1;if(!lb)return toast('ใส่ชื่อรายการ');if(SD.counts.some(c=>c.label.trim()===lb))return toast('มีรายการนี้แล้ว');SD.counts.push({id:uid('k'),label:lb,mult:m,on:true});close();sdRedraw();toast('เพิ่มแล้ว — กด "บันทึกการตั้งค่า" เพื่อใช้งาน');return}
+ if(act==='cadd'){modal(`<h2 style="font-size:20px">เพิ่มรายการนับผ้า</h2><label class="f"><span>1. หมวด (นับตัวละกี่ชิ้น)</span><select id="caM">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${n===2?'selected':''}>${n} ชิ้น</option>`).join('')}</select></label><label class="f"><span>2. ชื่อรายการ</span><input id="caL" placeholder="เช่น กระโปรงยาว"></label><label class="f"><span>3. หน่วย</span><select id="caU">${UNITS.map(u=>`<option ${u==='ตัว'?'selected':''}>${u}</option>`).join('')}<option value="__o">อื่นๆ (ใส่เอง)</option></select></label><label class="f" id="caUoL" style="display:none"><span>หน่วยที่ใส่เอง</span><input id="caUo" maxlength="10" placeholder="เช่น ผืน, คู่, ใบ"></label><div class="acts"><button data-act="close">ยกเลิก</button><button class="pri" data-act="cadd2">4. ยืนยันเพิ่ม</button></div>`);setTimeout(()=>$('#caL')&&$('#caL').focus(),50);return}
+ if(act==='cadd2'){sdInit();const lb=$('#caL').value.trim(),m=num($('#caM').value)||1;if(!lb)return toast('ใส่ชื่อรายการ');if(SD.counts.some(c=>c.label.trim()===lb))return toast('มีรายการนี้แล้ว');let un=$('#caU').value;if(un==='__o'){un=$('#caUo').value.trim();if(!un)return toast('ใส่หน่วยที่ต้องการ')}SD.counts.push({id:uid('k'),label:lb,mult:m,unit:un,on:true});close();sdRedraw();toast('เพิ่มแล้ว — กด "บันทึกการตั้งค่า" เพื่อใช้งาน');return}
  if(act==='pdel'&&(sdInit(),SD.selN.length)){const sel=SD.selN.map(k=>k.split('|')),names=[];sel.forEach(([g,n])=>{const w=SD.prices.find(x=>x.id===g),m=w&&w.names.find(x=>x.id===n);if(m)names.push(`${w.label} → ${m.label}`)});SD.selP.forEach(g=>{const w=SD.prices.find(x=>x.id===g);if(w)names.push(`ทั้งตาราง: ${w.label}`)});
   if(!await ask(`ลบ ${names.length} รายการนี้?`,'ลบ',names))return;sel.forEach(([g,n])=>{const w=SD.prices.find(x=>x.id===g);if(w)w.names=w.names.filter(x=>x.id!==n)});SD.prices=SD.prices.filter(x=>!SD.selP.includes(x.id));SD.selN=[];SD.selP=[];sdRedraw();toast('ลบแล้ว — กด "บันทึกการตั้งค่า" เพื่อยืนยัน');return}
  if(act==='nsel'){sdInit();const i=SD.selN.indexOf(id);if(i<0)SD.selN.push(id);else SD.selN.splice(i,1);sdRedraw();return}
@@ -910,13 +927,13 @@ document.addEventListener('click',async e=>{
   st.shop={name:$('#sName').value.trim()||DEF.shop.name,phone:$('#sPhone').value.trim(),line:$('#sLine').value.trim(),hours:$('#sHours').value.trim()};
   pkSync();{const bad=SD.pk.find(p=>!String(p.name).trim()||!num(p.cap));if(bad)return toast('แพ็กเกจต้องมีชื่อและจำนวนชิ้น')}
   st.packages=SD.pk.map(p=>({...p,name:String(p.name).trim(),price:num(p.price),cap:num(p.cap),days:num(p.days)||30}));
-  sdInit();st.counts=SD.counts.map(c=>({id:c.id,label:c.label,mult:num(c.mult)||1,on:c.on!==false}));st.prices=SD.prices.map((w,i)=>({id:w.id,label:String(w.label||'').trim()||('กลุ่ม '+(i+1)),grp:true,names:(w.names||[]).map(n=>({id:n.id,label:n.label,on:n.on!==false})),wash:num(w.wash),iron:num(w.iron),svc2:true,on:w.on!==false}));st.lowPieces=num($('#sLow').value);st.warnDays=num($('#sWarn').value);
+  sdInit();st.counts=SD.counts.map(c=>({id:c.id,label:c.label,mult:num(c.mult)||1,unit:unitOf(c),on:c.on!==false}));st.prices=SD.prices.map((w,i)=>({id:w.id,label:String(w.label||'').trim()||('กลุ่ม '+(i+1)),grp:true,names:(w.names||[]).map(n=>({id:n.id,label:n.label,on:n.on!==false})),wash:num(w.wash),iron:num(w.iron),svc2:true,on:w.on!==false}));st.lowPieces=num($('#sLow').value);st.warnDays=num($('#sWarn').value);
   const o=S.settings,ch=[],cmp=(lab,a,b)=>{if(String(a??'')!==String(b??''))ch.push(`${lab}: ${a===''||a==null?'-':a} → ${b===''||b==null?'-':b}`)};
   cmp('ชื่อร้าน',o.shop.name,st.shop.name);cmp('เบอร์โทร',o.shop.phone,st.shop.phone);cmp('LINE ID',o.shop.line,st.shop.line);cmp('เวลาทำการ',o.shop.hours,st.shop.hours);
   {const B=Object.fromEntries(st.packages.map(p=>[p.id,p]));o.packages.forEach(q=>{if(!B[q.id])ch.push(`ลบแพ็กเกจ: ${q.name}`)})}
   st.packages.forEach((p,i)=>{const q=o.packages.find(x=>x.id===p.id),n=`Package ${i+1}`;if(!q)return ch.push(`เพิ่มแพ็กเกจ: ${p.name} · ${p.service} · ${money(p.price)} บาท · ${p.cap} ชิ้น · ${p.days} วัน`);cmp(n+' ชื่อ',q.name,p.name);cmp(n+' บริการ',q.service,p.service);cmp(n+' ราคา',num(q.price),p.price);cmp(n+' จำนวนชิ้น',num(q.cap),p.cap);cmp(n+' ระยะเวลา',num(q.days),p.days)});
   const byId=l=>Object.fromEntries(l.map(x=>[x.id,x]));
-  {const A=byId(o.counts),B=byId(st.counts);st.counts.forEach(c=>{const q=A[c.id];if(!q)ch.push(`นับผ้า เพิ่ม: ${c.label} (${c.mult} ชิ้น)`);else{if((q.on!==false)!==c.on)ch.push(`นับผ้า ${c.on?'เปิด':'ปิด'}ใช้งาน: ${c.label}`);if(num(q.mult)!==c.mult)ch.push(`นับผ้า ${c.label}: ${num(q.mult)} → ${c.mult} ชิ้น`)}});o.counts.forEach(q=>{if(!B[q.id])ch.push(`นับผ้า ลบ: ${q.label}`)})}
+  {const A=byId(o.counts),B=byId(st.counts);st.counts.forEach(c=>{const q=A[c.id];if(!q)ch.push(`นับผ้า เพิ่ม: ${c.label} (${c.unit}ละ ${c.mult} ชิ้น)`);else{if((q.on!==false)!==c.on)ch.push(`นับผ้า ${c.on?'เปิด':'ปิด'}ใช้งาน: ${c.label}`);if(num(q.mult)!==c.mult)ch.push(`นับผ้า ${c.label}: ${num(q.mult)} → ${c.mult} ชิ้น`);if(unitOf(q)!==c.unit)ch.push(`นับผ้า ${c.label} หน่วย: ${unitOf(q)} → ${c.unit}`)}});o.counts.forEach(q=>{if(!B[q.id])ch.push(`นับผ้า ลบ: ${q.label}`)})}
   {const A=byId(o.prices),B=byId(st.prices),T=PT;st.prices.forEach(w=>{const q=A[w.id];if(!q)ch.push(`ราคา เพิ่ม: ${w.label}`);else{if((q.on!==false)!==w.on)ch.push(`ราคา ${w.on?'เปิด':'ปิด'}ใช้งาน: ${w.label}`);cmp('ชื่อกลุ่ม',q.label,w.label);Object.keys(T).forEach(k=>cmp(`ราคา ${w.label} ${T[k]}`,num(q[k])||'',w[k]||''))}});o.prices.forEach(q=>{if(!B[q.id])ch.push(`ราคา ลบ: ${q.label}`)});st.prices.forEach(w=>{const q=A[w.id];if(!q)return;const N=Object.fromEntries((q.names||[]).map(n=>[n.id,n]));(w.names||[]).forEach(n=>{const m=N[n.id];if(!m)ch.push(`ราคา ${w.label} เพิ่มชื่อ: ${n.label}`);else if((m.on!==false)!==n.on)ch.push(`ราคา ${w.label} ${n.on?'เปิด':'ปิด'}ชื่อ: ${n.label}`)});(q.names||[]).forEach(m=>{if(!(w.names||[]).some(n=>n.id===m.id))ch.push(`ราคา ${w.label} ลบชื่อ: ${m.label}`)})})}
   cmp('เตือนเมื่อเหลือไม่เกิน (ชิ้น)',num(o.lowPieces),st.lowPieces);cmp('เตือนก่อนหมดอายุ (วัน)',num(o.warnDays),st.warnDays);
   if(!ch.length)return toast('ไม่มีการเปลี่ยนแปลง');
@@ -940,6 +957,7 @@ document.addEventListener('input',e=>{
  if(t.dataset.ws!==undefined){const w=S.settings.prices.find(x=>x.id===t.dataset.ws);if(!w)return;const k=t.dataset.k,sv={...svcOf(F,w),[k]:t.checked};const XP={wash:'whard',whard:'wash',iron:'hard',hard:'iron'};if(t.checked)sv[XP[k]]=false;F.walkSvc[w.id]=sv;render();return}
  if(t.dataset.wsp!==undefined){const x=F.walkSp[num(t.dataset.wsp)];if(x){const k=t.dataset.k;x[k]=t.type==='checkbox'?t.checked:t.value;const XP={wash:'whard',whard:'wash',iron:'hard',hard:'iron'};if(t.type==='checkbox'&&t.checked&&XP[k]){x[XP[k]]=false;render();return}const tt=document.getElementById('wspT'+t.dataset.wsp);if(tt)tt.textContent=wspTot(x)}updPrev();return}
  if(t.dataset.f){if(t.type==='checkbox'){F[t.dataset.f]=t.checked;if(t.dataset.f==='walkPaid'){render();return}}else{setPath(t.dataset.f,t.value);if(t.dataset.f.startsWith('items.'))updGroups();if(t.dataset.f.startsWith('walk.'))updWalk()}if(['custName','received','newPaid'].includes(t.dataset.f)){if(t.dataset.f==='custName'){F.newPkg='';F.forceRenew=false}updCust()}updPrev();return}
+ if(t.dataset.spu!==undefined)return;
  if(t.dataset.sp){F.specials[num(t.dataset.sp)][t.dataset.k]=t.value;updPrev();return}
 });
 document.addEventListener('change',e=>{const t=e.target;
@@ -948,6 +966,9 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='esSel'){openEditSub(t.dataset.cid,t.value);return}
  if(t.id==='cAuto'){if(!guard()){t.checked=!t.checked;return}const c=S.customers[t.dataset.id];if(c){put('customers',{...c,autoRenew:t.checked});log('cust',`${c.name}: ${t.checked?'เปิด':'ปิด'}ต่อแพ็กเกจอัตโนมัติ`);toast(t.checked?'เปิดต่อแพ็กเกจอัตโนมัติ':'ปิดต่อแพ็กเกจอัตโนมัติ')}return}
  if(t.id==='inWalk'){const n=$('#inName');if(n&&t.value)n.value='';return}
+ if(t.id==='caU'){const l=$('#caUoL');if(l)l.style.display=t.value==='__o'?'grid':'none';if(t.value==='__o')setTimeout(()=>$('#caUo')&&$('#caUo').focus(),30);return}
+ if(t.dataset.cu!==undefined){if(t.value==='__o')return askUnit({k:'c',id:t.dataset.cu});sdInit();const c=SD.counts.find(x=>x.id===t.dataset.cu);if(c)c.unit=t.value;sdRedraw();return}
+ if(t.dataset.spu!==undefined){const i=num(t.dataset.spu);if(t.value==='__o')return askUnit({k:'sp',i});if(F.specials[i])F.specials[i].unit=t.value;render();return}
  if(t.id==='ncKind'){const l=$('#ncAutoL');if(l)l.style.display=t.value==='walk'?'none':'flex';return}
  if(t.dataset.non!==undefined){sdInit();const[g,n]=t.dataset.non.split('|'),w=SD.prices.find(x=>x.id===g),m=w&&w.names.find(x=>x.id===n);if(m)m.on=t.checked;const c=$('#sdDirty');if(c)c.innerHTML=sdDirty();return}
  if(t.dataset.con!==undefined||t.dataset.pon!==undefined){sdInit();const isC=t.dataset.con!==undefined,o=(isC?SD.counts:SD.prices).find(x=>x.id===(isC?t.dataset.con:t.dataset.pon));if(o)o.on=t.checked;const c=$('#sdDirty');if(c)c.innerHTML=sdDirty();return}
