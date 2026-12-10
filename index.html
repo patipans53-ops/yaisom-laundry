@@ -103,6 +103,7 @@ input[type=date]{height:44px;line-height:normal}
 .pager{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0 10px}.pager button{min-height:40px;padding:6px 14px}.pager button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .drow .chip{flex:none;white-space:nowrap;font-size:13px;padding:2px 8px}
 .heldbox{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 12px}.cc .held{margin-top:4px;color:var(--blue)}
+.bdisc{color:var(--red);border-color:var(--red)}
 #updBar{position:fixed;left:0;right:0;bottom:0;z-index:40;border:0;border-radius:0;min-height:52px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--blue);color:#fff;font-weight:700;font-size:16px}
 #banner:not(:empty){background:color-mix(in srgb,var(--amber) 18%,var(--card));color:var(--ink);padding:10px max(4vw,14px);font-size:14px;border-bottom:1px solid var(--line)}
 main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 60px}
@@ -178,7 +179,7 @@ input[type=date]{min-width:0}
 <header class="top">
  <div class="row">
   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="3" width="40" height="42" rx="7" fill="#fff"/><rect x="9" y="8" width="8" height="4" rx="2" fill="#0b4fa8"/><circle cx="38" cy="10" r="2" fill="#ffd400"/><circle cx="24" cy="28" r="12" fill="#0b4fa8"/><circle cx="24" cy="28" r="8.5" fill="#6fb4ff"/><path d="M15.5 29c3-2.5 5.5 2.5 8.5 0s5.5 2.5 8.5 0v3a8.5 8.5 0 0 1-17 0z" fill="#fff" opacity=".85"/></svg>
-  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.7</div></div>
+  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.7.1</div></div>
   <div id="who" style="margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px"></div>
  </div>
  <nav id="nav">
@@ -268,7 +269,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const $=s=>document.querySelector(s);
 
 /* ---------- auto update: ทุกครั้งที่อัปไฟล์ใหม่ขึ้น GitHub ให้เพิ่มเลข APP_VER ---------- */
-const APP_VER='1.7';
+const APP_VER='1.7.1';
 (()=>{const sub=document.getElementById('shopSub');if(sub)sub.textContent='ระบบแพ็กเกจและบิลร้านซักรีด · Ver.'+APP_VER;
  if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
  const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
@@ -667,8 +668,8 @@ function vBills(){
  const list=Object.values(S.bills).filter(b=>(billF==='all'||(billF==='in'?b.status!=='done':b.status==='done'))&&(!q||String(b.custName).toLowerCase().includes(q))).sort(byNew);
  return `<div class="card"><div class="lrow" style="border:0;padding-top:0"><h2 class="grow" style="margin:0">ประวัติบิล</h2><input data-q="b" value="${esc(billQ)}" placeholder="ค้นหาชื่อลูกค้า" style="max-width:280px"></div>
  <div class="seg" style="max-width:420px">${[['in','รอส่งคืน'],['done','ส่งคืนแล้ว'],['all','ทั้งหมด']].map(([k,t])=>`<button data-act="bf" data-k="${k}" class="${billF===k?'on':''}">${t}</button>`).join('')}</div>
- <div class="scroll"><table class="t stack"><thead><tr><th>วันรับ</th><th>วันส่งคืน</th><th>ลูกค้า</th><th>รายละเอียด</th><th>สถานะ</th><th></th></tr></thead><tbody>
- ${list.map(b=>`<tr><td>${thS(b.received)}</td><td>${thS(b.ret)}</td><td><b>${esc(b.custName)}</b></td><td>${b.type==='walk'?`รายชิ้น ${b.pieces} ชิ้น · ${money(b.walk.total)} บาท ${b.paid?'<span class="chip ok">ชำระแล้ว</span>':'<span class="chip red">ยังไม่ชำระ</span>'}`:`${esc(b.snap.pkgName)} · ใช้ ${b.pieces} · เหลือ ${b.snap.remain}`}</td><td><span class="chip ${b.status==='done'?'ok':'amb'}">${b.status==='done'?'ส่งคืนแล้ว':'รอส่งคืน'}</span></td><td><div class="acts"><button data-act="bill" data-id="${esc(b.id)}">ดูบิล</button></div></td></tr>`).join('')||'<tr><td colspan="7" class="mute">ไม่มีบิล</td></tr>'}</tbody></table></div></div>`;
+ <div class="scroll"><table class="t stack"><thead><tr><th>วันรับ</th><th>วันส่งคืน</th><th>ลูกค้า</th><th>รายละเอียด</th><th>ส่วนลด</th><th>สถานะ</th><th></th></tr></thead><tbody>
+ ${list.map(b=>`<tr><td>${thS(b.received)}</td><td>${thS(b.ret)}</td><td><b>${esc(b.custName)}</b></td><td>${b.type==='walk'?`รายชิ้น ${b.pieces} ชิ้น · ${money(b.walk.total)} บาท ${b.paid?'<span class="chip ok">ชำระแล้ว</span>':'<span class="chip red">ยังไม่ชำระ</span>'}`:`${esc(b.snap.pkgName)} · ใช้ ${b.pieces} · เหลือ ${b.snap.remain}`}</td><td><button class="${num(b.disc)?'bdisc':''}" data-act="disc" data-id="${esc(b.id)}">${num(b.disc)?`−${money(b.disc)} ฿`:'+ ส่วนลด'}</button>${b.discNote?`<div class="small mute">${esc(b.discNote)}</div>`:''}</td><td><span class="chip ${b.status==='done'?'ok':'amb'}">${b.status==='done'?'ส่งคืนแล้ว':'รอส่งคืน'}</span></td><td><div class="acts"><button data-act="bill" data-id="${esc(b.id)}">ดูบิล</button></div></td></tr>`).join('')||'<tr><td colspan="7" class="mute">ไม่มีบิล</td></tr>'}</tbody></table></div></div>`;
 }
 
 function vHist(){
@@ -736,7 +737,8 @@ const monTh=m=>{const[y,mm]=m.split('-').map(Number);return TH_FULL[mm-1]+' '+(y
 const monShort=m=>{const[y,mm]=m.split('-').map(Number);return TH_M[mm-1]+pad((y+543)%100)};
 function incomeItems(mon){const r=[];
  Object.values(S.subs).forEach(s=>{if(!s.paid)return;const d=String(s.paidAt||s.start);if(d.slice(0,7)===mon)r.push({d,x:`${s.name} · ${(S.customers[s.customerId]||{}).name||''}`,a:num(s.price)})});
- Object.values(S.bills).forEach(b=>{if(b.type!=='walk'||!b.paid)return;const d=String(b.paidAt||b.received);if(d.slice(0,7)===mon)r.push({d,x:`รายชิ้น · ${b.custName}`,a:num(b.walk&&b.walk.total)})});
+ Object.values(S.bills).forEach(b=>{if(b.type!=='walk'||!b.paid)return;const d=String(b.paidAt||b.received);if(d.slice(0,7)===mon)r.push({d,x:`รายชิ้น · ${b.custName}${num(b.disc)?` (ส่วนลด ${money(b.disc)})`:''}`,a:num(b.walk&&b.walk.total)-num(b.disc)})});
+ Object.values(S.bills).forEach(b=>{if(b.type==='walk'||!num(b.disc))return;const d=String(b.discAt||b.received);if(d.slice(0,7)===mon)r.push({d,x:`ส่วนลด · ${b.custName}${b.discNote?` (${b.discNote})`:''}`,a:-num(b.disc)})});
  return r.sort((a,b)=>b.d.localeCompare(a.d))}
 const expItems=mon=>Object.values(S.expenses).filter(e=>String(e.date).slice(0,7)===mon).sort((a,b)=>String(b.date).localeCompare(String(a.date))||num(b.createdAt)-num(a.createdAt));
 const sumA=(l,k)=>l.reduce((t,x)=>t+num(x[k]),0);
@@ -746,7 +748,7 @@ function vMoney(){
  const defD=today().slice(0,7)===monSel?today():monSel+'-01';
  return `<div class="lrow" style="border:0;padding-top:0;margin-bottom:6px"><h2 class="grow" style="margin:0;font-size:24px">รายได้ประจำเดือน</h2><div class="mnav"><button data-act="mon" data-d="-1" aria-label="เดือนก่อน">‹</button><b>${monTh(monSel)}</b><button data-act="mon" data-d="1" aria-label="เดือนถัดไป">›</button></div></div>
  <div class="g3" style="margin-bottom:20px"><div class="kpi"><b>${money(ti)}</b><span>รายรับ (ชำระแล้ว, บาท)</span></div><div class="kpi"><b>${money(te)}</b><span>รายจ่าย (บาท)</span></div><div class="kpi"><b class="${pr>=0?'pos':'neg'}">${pr<0?'−':''}${money(Math.abs(pr))}</b><span>${pr>=0?'กำไร':'ขาดทุน'} (บาท)</span></div></div>
- <div class="card" style="margin-bottom:20px"><h2>สรุป ${chartN} เดือน</h2><div class="seg" style="max-width:360px;margin:0 0 12px">${[3,6,12].map(n=>`<button data-act="chn" data-n="${n}" class="${chartN===n?'on':''}" style="flex:1">${n} เดือน</button>`).join('')}</div>
+ <div class="card" style="margin-bottom:20px"><h2>สรุป ${chartN} เดือน</h2><div class="seg" style="max-width:360px;margin:0 0 12px">${[1,3,6,12].map(n=>`<button data-act="chn" data-n="${n}" class="${chartN===n?'on':''}" style="flex:1;white-space:nowrap;padding:8px 4px;font-size:15px">${n} เดือน</button>`).join('')}</div>
  ${(()=>{const ms=[...Array(chartN)].map((_,i)=>monAdd(monSel,i-chartN+1)),I=ms.reduce((t,m)=>t+sumA(incomeItems(m),'a'),0),E=ms.reduce((t,m)=>t+sumA(expItems(m),'amount'),0);return `<div class="rsum"><div><span>รายรับรวม</span><b style="color:var(--blue)">${money(I)}</b></div><div><span>รายจ่ายรวม</span><b style="color:var(--exp)">${money(E)}</b></div><div><span>${I-E>=0?'กำไรรวม':'ขาดทุนรวม'}</span><b style="color:${I-E>=0?'var(--green)':'var(--red)'}">${money(Math.abs(I-E))}</b></div></div><p class="small mute" style="margin:4px 0 8px">${monShort(ms[0])} – ${monShort(ms[ms.length-1])} (บาท)</p>`})()}
  <div class="legend"><span><i style="background:var(--blue)"></i>รายรับ</span><span><i style="background:var(--exp)"></i>รายจ่าย</span><span><i style="background:var(--green)"></i>กำไร</span></div><div class="fig"><svg id="chart"></svg></div></div>
  <div class="g2"><div class="card"><h2>รายรับ (${inc.length} รายการ)</h2>${inc.map(r=>`<div class="lrow"><span class="date">${thS(r.d)}</span><span class="grow">${esc(r.x)}</span><b>${money(r.a)} ฿</b></div>`).join('')||'<div class="empty">ยังไม่มีรายรับที่ชำระแล้วในเดือนนี้</div>'}
@@ -796,7 +798,8 @@ function openCustForm(){modal(`<h2 style="font-size:22px;margin-bottom:12px">เ
 function openBill(id){const b=S.bills[id];if(!b)return;
  const latest=b.type==='walk'||!billsOf(b.customerId).some(x=>x.type==='pkg'&&num(x.createdAt)>num(b.createdAt));
  const s=b.snap,pay=b.type==='walk'?(b.paid?`<b style="color:var(--green)">ชำระแล้ว</b>${b.paidAt?` (${thS(b.paidAt)})`:''}`:'<b style="color:var(--red)">ยังไม่ชำระ</b>'):[s&&s.opened?`เปิดแพ็กเกจใหม่ ${money(s.opened.price)} บาท · ${s.opened.paid?'<b style="color:var(--green)">ชำระแล้ว</b>':'<b style="color:var(--red)">ค้างชำระ</b>'}`:'',s&&s.unpaid?`<b style="color:var(--red)">ค้างชำระค่าแพ็กเกจใหม่ ${money(s.unpaid)} บาท</b>`:''].filter(Boolean).join('<br>');
- modal(receipt(b)+`${pay?`<div class="info" style="margin:10px 0 0">สถานะชำระเงิน (แสดงในแอปเท่านั้น): ${pay}</div>`:''}${b.type==='pkg'?`<div class="accb"><span>ยอดสะสม</span><div class="seg"><button data-act="baccm" data-k="sum" data-id="${esc(b.id)}" class="${b.accMode!=='split'&&!b.accText?'on':''}">รวม</button><button data-act="baccm" data-k="split" data-id="${esc(b.id)}" class="${b.accMode==='split'&&!b.accText?'on':''}">แยกครั้ง</button>${isAdmin?`<button data-act="bacct" data-id="${esc(b.id)}" class="${b.accText?'on':''}">แก้เอง</button>`:''}</div></div>`:''}<p class="small mute" style="margin:10px 0 0">ส่งให้ลูกค้า: กด "บันทึกรูป" เก็บรูปบิลลงเครื่อง แล้วส่งใน LINE</p><div class="brow">${latest?`<button class="dan" data-act="delbill" data-id="${esc(b.id)}">ลบบิล</button>`:''}${b.type==='walk'?`<button data-act="billpaid" data-id="${esc(b.id)}" class="${b.paid?'':'dan'}">${b.paid?'ยกเลิกชำระ':'ชำระแล้ว'}</button>`:''}<button data-act="saveimg" data-id="${esc(b.id)}">บันทึกรูป</button>${b.status!=='done'||isAdmin?`<button data-act="done" data-id="${esc(b.id)}">${b.status==='done'?'ยกเลิกส่งคืน':'ส่งคืนแล้ว'}</button>`:''}<button class="pri" data-act="close">ปิด</button></div>`);fitR()}
+ const pay2=pay+(num(b.disc)?`${pay?'<br>':''}ส่วนลด <b style="color:var(--red)">−${money(b.disc)} บาท</b>${b.discNote?` (${esc(b.discNote)})`:''}`:'');
+ modal(receipt(b)+`${pay2?`<div class="info" style="margin:10px 0 0">สถานะชำระเงิน (แสดงในแอปเท่านั้น): ${pay2}</div>`:''}${b.type==='pkg'?`<div class="accb"><span>ยอดสะสม</span><div class="seg"><button data-act="baccm" data-k="sum" data-id="${esc(b.id)}" class="${b.accMode!=='split'&&!b.accText?'on':''}">รวม</button><button data-act="baccm" data-k="split" data-id="${esc(b.id)}" class="${b.accMode==='split'&&!b.accText?'on':''}">แยกครั้ง</button>${isAdmin?`<button data-act="bacct" data-id="${esc(b.id)}" class="${b.accText?'on':''}">แก้เอง</button>`:''}</div></div>`:''}<p class="small mute" style="margin:10px 0 0">ส่งให้ลูกค้า: กด "บันทึกรูป" เก็บรูปบิลลงเครื่อง แล้วส่งใน LINE</p><div class="brow">${latest?`<button class="dan" data-act="delbill" data-id="${esc(b.id)}">ลบบิล</button>`:''}<button data-act="saveimg" data-id="${esc(b.id)}">บันทึกรูป</button>${b.status!=='done'||isAdmin?`<button data-act="done" data-id="${esc(b.id)}">${b.status==='done'?'ยกเลิกส่งคืน':'ส่งคืนแล้ว'}</button>`:''}<button class="pri" data-act="close">ปิด</button></div>`);fitR()}
 
 let h2cP=null;const loadH2C=()=>h2cP||(h2cP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=()=>res(window.html2canvas);sc.onerror=()=>{h2cP=null;rej(new Error('load'))};document.head.appendChild(sc)}));
 async function saveBillImg(id){const b=S.bills[id];if(!b)return;toast('กำลังสร้างรูปบิล…');
@@ -862,8 +865,14 @@ document.addEventListener('click',async e=>{
  if(act==='done'){if(!guard())return;const b=S.bills[id];if(!b)return;const fromModal=$('#ov').classList.contains('on');let rd='';
   if(b.status==='done'){if(!isAdmin)return toast('เฉพาะ Admin ที่ย้อนกลับได้');if(!await ask('ย้อนกลับเป็นงานรอส่งคืน?','ย้อนกลับ',[`${b.custName} · ส่งคืนเมื่อ ${b.returnedAt?thS(b.returnedAt):'-'}`])){if(fromModal)openBill(id);return}}
   else{rd=await payAsk('ส่งคืนผ้า',[`${b.custName} · ${b.pieces} ชิ้น`],today(),'วันที่ส่งคืน','ยืนยันส่งคืน');if(!rd){if(fromModal)openBill(id);return}}
-  await put('bills',b.status==='done'?{...b,status:'in',returnedAt:'',doneAt:0}:{...b,status:'done',returnedAt:rd,doneAt:Date.now()});log('ret',`บิล ${bRef(b)} · ${b.custName} · ${b.status==='done'?'เปลี่ยนกลับเป็นรอส่งคืน':'ส่งคืนผ้าแล้ว'}`);if(fromModal)openBill(id);toast(b.status==='done'?'กลับเป็นรอส่งคืน':'ส่งคืนแล้ว');return}
+  const autoPay=b.status!=='done'&&b.type==='walk'&&!b.paid;
+  await put('bills',b.status==='done'?{...b,status:'in',returnedAt:'',doneAt:0,...(b.paidAuto?{paid:false,paidAt:'',paidAuto:false}:{})}:{...b,status:'done',returnedAt:rd,doneAt:Date.now(),...(autoPay?{paid:true,paidAt:rd,paidAuto:true}:{})});if(autoPay)log('pay',`รับเงินอัตโนมัติเมื่อส่งคืน · ${b.custName} · ${money(num(b.walk&&b.walk.total)-num(b.disc))} บาท`);log('ret',`บิล ${bRef(b)} · ${b.custName} · ${b.status==='done'?'เปลี่ยนกลับเป็นรอส่งคืน':'ส่งคืนผ้าแล้ว'}`);if(fromModal)openBill(id);toast(b.status==='done'?'กลับเป็นรอส่งคืน':'ส่งคืนแล้ว');return}
  if(act==='wpg'){wPage=num(a.dataset.n);render();const g=document.querySelector('[data-wg]');if(g)g.scrollIntoView({block:'start',behavior:'smooth'});return}
+ if(act==='disc'){const b=S.bills[id];if(!b)return;modal(`<h2 style="font-size:20px">ส่วนลด</h2><p class="small mute" style="margin:0 0 10px">${esc(b.custName)} · รับ ${thS(b.received)}${b.type==='walk'?` · ยอดบิล ${money(b.walk.total)} บาท`:''}<br>ส่วนลดจะไปหักออกจากหน้ารายได้ · ไม่แสดงในบิล</p>
+  <label class="f"><span>จำนวนเงินส่วนลด (บาท)</span><input id="dcA" inputmode="decimal" value="${num(b.disc)||''}" placeholder="0"></label><label class="f"><span>หมายเหตุ</span><input id="dcN" value="${esc(b.discNote||'')}" placeholder="เช่น ลูกค้าประจำ, ปัดเศษ"></label>
+  <div class="acts"><button data-act="close">ยกเลิก</button><button class="pri" data-act="disc2" data-id="${esc(b.id)}">บันทึก</button></div>`);setTimeout(()=>$('#dcA')&&$('#dcA').focus(),50);return}
+ if(act==='disc2'){if(!guard())return;const b=S.bills[id];if(!b)return;const v=Math.max(0,Number(String($('#dcA').value).replace(/[^\d.]/g,''))||0),n=$('#dcN').value.trim();
+  if(b.type==='walk'&&v>num(b.walk.total))return toast('ส่วนลดมากกว่ายอดบิล');close();await put('bills',{...b,disc:v,discNote:v?n:'',discAt:v?(b.discAt||today()):''});log('pay',`ส่วนลด · ${b.custName} (รับ ${thS(b.received)}) · ${v?money(v)+' บาท'+(n?' · '+n:''):'ยกเลิกส่วนลด'}`);toast(v?'บันทึกส่วนลดแล้ว':'ยกเลิกส่วนลดแล้ว');return}
  if(act==='chn'){chartN=num(a.dataset.n)||6;render();return}
  if(act==='copy'){try{await navigator.clipboard.writeText(billText(S.bills[id]));toast('คัดลอกแล้ว วางใน LINE ได้เลย')}catch(err){toast('คัดลอกไม่ได้ ให้แคปหน้าจอแทน')}return}
  if(act==='delbill'){if(!guard())return;const b=S.bills[id];if(!b)return;const later=b.type==='pkg'&&billsOf(b.customerId).some(x=>x.type==='pkg'&&num(x.createdAt)>num(b.createdAt));
