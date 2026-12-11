@@ -105,6 +105,8 @@ input[type=date]{height:44px;line-height:normal}
 .heldbox{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 12px}.cc .held{margin-top:4px;color:var(--blue)}
 .bdisc{color:var(--red);border-color:var(--red)}
 .inc3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.inc3 .kpi b{font-size:clamp(20px,6vw,30px)}
+:root{--walk:#5ec8f2}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px}.legend span{white-space:nowrap;font-size:14px}
 #updBar{position:fixed;left:0;right:0;bottom:0;z-index:40;border:0;border-radius:0;min-height:52px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--blue);color:#fff;font-weight:700;font-size:16px}
 #banner:not(:empty){background:color-mix(in srgb,var(--amber) 18%,var(--card));color:var(--ink);padding:10px max(4vw,14px);font-size:14px;border-bottom:1px solid var(--line)}
 main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 60px}
@@ -180,7 +182,7 @@ input[type=date]{min-width:0}
 <header class="top">
  <div class="row">
   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="3" width="40" height="42" rx="7" fill="#fff"/><rect x="9" y="8" width="8" height="4" rx="2" fill="#0b4fa8"/><circle cx="38" cy="10" r="2" fill="#ffd400"/><circle cx="24" cy="28" r="12" fill="#0b4fa8"/><circle cx="24" cy="28" r="8.5" fill="#6fb4ff"/><path d="M15.5 29c3-2.5 5.5 2.5 8.5 0s5.5 2.5 8.5 0v3a8.5 8.5 0 0 1-17 0z" fill="#fff" opacity=".85"/></svg>
-  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.7.2</div></div>
+  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.7.3</div></div>
   <div id="who" style="margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px"></div>
  </div>
  <nav id="nav">
@@ -270,7 +272,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const $=s=>document.querySelector(s);
 
 /* ---------- auto update: ทุกครั้งที่อัปไฟล์ใหม่ขึ้น GitHub ให้เพิ่มเลข APP_VER ---------- */
-const APP_VER='1.7.2';
+const APP_VER='1.7.3';
 (()=>{const sub=document.getElementById('shopSub');if(sub)sub.textContent='ระบบแพ็กเกจและบิลร้านซักรีด · Ver.'+APP_VER;
  if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
  const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
@@ -753,7 +755,7 @@ function vMoney(){
  <div class="g3" style="margin-bottom:20px;grid-template-columns:repeat(2,minmax(0,1fr))"><div class="kpi"><b>${money(te)}</b><span>รายจ่าย (บาท)</span></div><div class="kpi"><b class="${pr>=0?'pos':'neg'}">${pr<0?'−':''}${money(Math.abs(pr))}</b><span>${pr>=0?'กำไร':'ขาดทุน'} (บาท)</span></div></div>
  <div class="card" style="margin-bottom:20px"><h2>สรุป ${chartN} เดือน</h2><div class="seg" style="max-width:360px;margin:0 0 12px">${[1,3,6,12].map(n=>`<button data-act="chn" data-n="${n}" class="${chartN===n?'on':''}" style="flex:1;white-space:nowrap;padding:8px 4px;font-size:15px">${n} เดือน</button>`).join('')}</div>
  ${(()=>{const ms=[...Array(chartN)].map((_,i)=>monAdd(monSel,i-chartN+1)),IL=ms.flatMap(m=>incomeItems(m)),I=sumA(IL,'a'),E=ms.reduce((t,m)=>t+sumA(expItems(m),'amount'),0);return `<div class="rsum" style="margin-bottom:8px"><div><span>แพ็กเกจ</span><b>${money(sumK(IL,'pkg'))}</b></div><div><span>รายชิ้น</span><b>${money(sumK(IL,'walk'))}</b></div><div><span>รายได้รวม</span><b style="color:var(--blue)">${money(I)}</b></div></div><div class="rsum" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><span>รายจ่ายรวม</span><b style="color:var(--exp)">${money(E)}</b></div><div><span>${I-E>=0?'กำไรรวม':'ขาดทุนรวม'}</span><b style="color:${I-E>=0?'var(--green)':'var(--red)'}">${money(Math.abs(I-E))}</b></div></div><p class="small mute" style="margin:4px 0 8px">${monShort(ms[0])} – ${monShort(ms[ms.length-1])} (บาท)</p>`})()}
- <div class="legend"><span><i style="background:var(--blue)"></i>รายรับ</span><span><i style="background:var(--exp)"></i>รายจ่าย</span><span><i style="background:var(--green)"></i>กำไร</span></div><div class="fig"><svg id="chart"></svg></div></div>
+ <div class="legend"><span><i style="background:var(--blue)"></i>แพ็กเกจ</span><span><i style="background:var(--walk)"></i>รายชิ้น</span><span><i style="background:var(--exp)"></i>รายจ่าย</span><span><i style="background:var(--green)"></i>กำไร</span><span><i style="background:var(--red)"></i>ขาดทุน</span></div><div class="fig"><svg id="chart"></svg></div></div>
  <div class="g2"><div class="card"><h2>รายรับ (${inc.length} รายการ)</h2>${inc.map(r=>`<div class="lrow"><span class="date">${thS(r.d)}</span><span class="grow"><span class="chip ${r.k==='walk'?'':'ok'}" style="font-size:12px;padding:1px 8px">${r.k==='walk'?'รายชิ้น':'แพ็กเกจ'}</span> ${esc(r.x.replace(/^รายชิ้น · /,''))}</span><b>${money(r.a)} ฿</b></div>`).join('')||'<div class="empty">ยังไม่มีรายรับที่ชำระแล้วในเดือนนี้</div>'}
  <p class="small mute">นับจากแพ็กเกจที่กด "ชำระแล้ว" และบิลรายชิ้นที่ชำระแล้ว ตามวันที่รับเงิน</p></div>
  <div class="card"><h2>รายจ่าย</h2><div id="expForm" class="sp" style="margin-top:0"><div class="two"><label class="f"><span>วันที่</span><input type="date" id="exDate" value="${defD}"></label><label class="f"><span>จำนวนเงิน (บาท)</span><input id="exAmt" inputmode="decimal" placeholder="0"></label></div>
@@ -763,14 +765,17 @@ function vMoney(){
 let chartRO=null,chartN=6,selEx=[];
 function drawChart(){const svg=$('#chart');if(!svg)return;
  const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const N=chartN,ms=[...Array(N)].map((_,i)=>monAdd(monSel,i-N+1));
-  const d=ms.map(m=>{const i=sumA(incomeItems(m),'a'),e=sumA(expItems(m),'amount');return{m,i,e,p:i-e}});
-  const mx=Math.max(1,...d.map(x=>Math.max(x.i,x.e)));const step=Math.pow(10,Math.floor(Math.log10(mx)));const top=Math.ceil(mx/step)*step;
-  const L=W<520?38:56,R=10,T=18,B=40,ph=H-T-B,pw=W-L-R,gw=pw/N,bw=Math.min(28,gw*0.3),small=W<520||N>6,tiny=W<520&&N>6;
-  const y=v=>T+ph-(v/top)*ph;let g='';
-  for(let k=0;k<=4;k++){const v=top*k/4,yy=y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v>=1000?(v/1000).toLocaleString('th-TH',{maximumFractionDigits:1})+'k':v}</text>`}
-  d.forEach((x,k)=>{const cx=L+gw*k+gw/2,sel=x.m===monSel;
-   g+=`<rect x="${cx-bw-2}" y="${y(x.i)}" width="${bw}" height="${T+ph-y(x.i)}" rx="3" fill="var(--blue)"/><rect x="${cx+2}" y="${y(x.e)}" width="${bw}" height="${T+ph-y(x.e)}" rx="3" fill="var(--exp)"/>`;
-   if(!small&&x.i)g+=`<text x="${cx-bw/2-2}" y="${y(x.i)-5}" text-anchor="middle" font-size="10" fill="var(--mute)">${money(x.i)}</text>`;
+  const d=ms.map(m=>{const L=incomeItems(m),i=sumA(L,'a'),pk=sumK(L,'pkg'),wk=i-pk,e=sumA(expItems(m),'amount');return{m,i,pk,wk,e,p:i-e}});
+  const nice=v=>{if(v<=0)return 0;const st=Math.pow(10,Math.floor(Math.log10(v)));return Math.ceil(v/st)*st};
+  const top=Math.max(1,nice(Math.max(...d.map(x=>Math.max(x.i,x.e,x.p))))),bot=-nice(Math.max(0,...d.map(x=>-x.p)));
+  const L=W<520?38:56,R=10,T=18,B=40,ph=H-T-B,pw=W-L-R,gw=pw/N,bw=Math.max(3,Math.min(22,gw*0.24)),gap=Math.max(1,Math.min(3,gw*0.03)),small=W<520||N>6,tiny=W<520&&N>6;
+  const y=v=>T+ph-((v-bot)/(top-bot))*ph,y0=y(0);let g='';
+  const ticks=[...new Set([...[0,1,2,3,4].map(k=>top*k/4),...(bot<0?[bot,bot/2]:[])])].sort((a,b)=>a-b);
+  ticks.forEach(v=>{const yy=y(v),av=Math.abs(v);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="${v===0?'var(--mute)':'var(--line)'}" stroke-width="1"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v<0?'−':''}${av>=1000?(av/1000).toLocaleString('th-TH',{maximumFractionDigits:1})+'k':av}</text>`});
+  const bar=(x0,v0,v1,fill,r)=>{const a=y(v1),b=y(v0),t=Math.min(a,b),h=Math.abs(b-a);return h>0?`<rect x="${x0}" y="${t}" width="${bw}" height="${h}" rx="${r}" fill="${fill}"/>`:''};
+  d.forEach((x,k)=>{const cx=L+gw*k+gw/2,sel=x.m===monSel,x1=cx-bw*1.5-gap,x2=cx-bw/2,x3=cx+bw/2+gap;
+   g+=bar(x1,0,x.pk,'var(--blue)',x.wk?0:3)+bar(x1,x.pk,x.i,'var(--walk)',3)+bar(x2,0,x.e,'var(--exp)',3)+bar(x3,0,x.p,x.p>=0?'var(--green)':'var(--red)',3);
+   if(!small&&x.i)g+=`<text x="${x1+bw/2}" y="${y(x.i)-5}" text-anchor="middle" font-size="10" fill="var(--mute)">${money(x.i)}</text>`;
    const ml=monShort(x.m);g+=`<text x="${cx}" y="${H-B+18}" text-anchor="middle" font-size="${tiny?9:12}" font-weight="${sel?700:400}" fill="var(--ink)">${tiny?ml.replace(/\s*\d+$/,''):ml}</text>`;if(!tiny)g+=`<text x="${cx}" y="${H-B+34}" text-anchor="middle" font-size="11" fill="${x.p>=0?'var(--green)':'var(--red)'}">${x.i||x.e?(x.p<0?'−':'+')+money(Math.abs(x.p)):''}</text>`});
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g};
  if(chartRO)chartRO.disconnect();chartRO=new ResizeObserver(draw);chartRO.observe(svg);draw()}
