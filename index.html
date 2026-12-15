@@ -185,7 +185,7 @@ input[type=date]{min-width:0}
 <header class="top">
  <div class="row">
   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="3" width="40" height="42" rx="7" fill="#fff"/><rect x="9" y="8" width="8" height="4" rx="2" fill="#0b4fa8"/><circle cx="38" cy="10" r="2" fill="#ffd400"/><circle cx="24" cy="28" r="12" fill="#0b4fa8"/><circle cx="24" cy="28" r="8.5" fill="#6fb4ff"/><path d="M15.5 29c3-2.5 5.5 2.5 8.5 0s5.5 2.5 8.5 0v3a8.5 8.5 0 0 1-17 0z" fill="#fff" opacity=".85"/></svg>
-  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.7.7</div></div>
+  <div><h1 id="shopName">YAISOM LAUNDRY</h1><div class="sub" id="shopSub">ระบบแพ็กเกจและบิลร้านซักรีด · Ver.1.7.8</div></div>
   <div id="who" style="margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px"></div>
  </div>
  <nav id="nav">
@@ -275,7 +275,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const $=s=>document.querySelector(s);
 
 /* ---------- auto update: ทุกครั้งที่อัปไฟล์ใหม่ขึ้น GitHub ให้เพิ่มเลข APP_VER ---------- */
-const APP_VER='1.7.7';
+const APP_VER='1.7.8';
 /* เปิดจากทางลัดตอนเปิดเครื่อง (?autobackup=1): สำรองข้อมูลแล้วปิดแท็บเอง */
 const AB=(()=>{let on=/[?&]autobackup=1/.test(location.search);try{if(on)sessionStorage.setItem('ab','1');else on=sessionStorage.getItem('ab')==='1'}catch(e){}if(/[?&]autobackup=1/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);return on})();
 (()=>{const sub=document.getElementById('shopSub');if(sub)sub.textContent='ระบบแพ็กเกจและบิลร้านซักรีด · Ver.'+APP_VER;
@@ -731,6 +731,7 @@ function vSet(){
  <h2 style="margin-top:22px">สำรองข้อมูลอัตโนมัติ (เครื่องนี้)</h2>
  <div class="heldbox"><p class="small mute" style="margin:0 0 8px">วันที่เปิดแอปบนเครื่องนี้ ระบบจะบันทึกไฟล์สำรอง <b>yaisom-backup-วันที่.json</b> ลงโฟลเดอร์ที่เลือก วันละ 1 ไฟล์ · ตั้งค่านี้แยกแต่ละเครื่อง ไม่มีผลกับมือถือหรือเครื่องอื่น</p>
  <label class="cl" style="min-height:40px"><input type="checkbox" class="ck" id="bkAuto" ${lsGet('bkAuto','0')==='1'?'checked':''}><b>เปิดสำรองอัตโนมัติบนเครื่องนี้</b></label>
+ <label class="cl" style="min-height:40px"><input type="checkbox" class="ck" id="bkClose" ${lsGet('bkClose','0')==='1'?'checked':''}><b>สำรองเสร็จแล้วปิดแท็บเอง</b> <span class="small mute">(เฉพาะครั้งแรกของวัน · มีปุ่ม "ไม่ต้องปิด")</span></label>
  <div style="margin:6px 0">โฟลเดอร์: <b>${bkDir?esc(bkDir.name):'ยังไม่ได้เลือก'}</b>${bkDir?(bkPerm==='granted'?' <span class="chip ok">พร้อมใช้</span>':' <span class="chip amb">รออนุญาต — กด "สำรองตอนนี้"</span>'):(window.showDirectoryPicker?' <span class="small mute">(ถ้าไม่เลือก จะดาวน์โหลดลง Downloads แทน)</span>':'')}</div>
  ${window.showDirectoryPicker?'':'<p class="small r" style="margin:0 0 6px">เบราว์เซอร์นี้เลือกโฟลเดอร์ไม่ได้ จะดาวน์โหลดไฟล์ลง Downloads แทน (ใช้ Chrome บนคอมเพื่อเลือกโฟลเดอร์)</p>'}
  <div class="acts" style="margin:6px 0;justify-content:flex-start">${window.showDirectoryPicker?'<button data-act="bkpick">เลือกโฟลเดอร์</button>':''}<button data-act="bknow">สำรองตอนนี้</button></div>
@@ -791,14 +792,14 @@ async function bkWrite(interactive){const t=bkData(),name=bkName();
   if(!interactive)return 'need';throw new Error('ไม่ได้รับอนุญาตให้บันทึกลงโฟลเดอร์')}
  bkDownload(t,name);lsSet('bkLast',today());lsSet('bkLastAt',new Date().toISOString());return 'download'}
 function bkBar(){if(document.getElementById('bkBar'))return;const b=document.createElement('button');b.id='bkBar';b.textContent='แตะเพื่อสำรองข้อมูลวันนี้ลงเครื่องนี้';
- b.onclick=async()=>{try{const r=await bkWrite(true);b.remove();toast(r==='folder'?'สำรองข้อมูลวันนี้แล้ว':'ดาวน์โหลดไฟล์สำรองแล้ว');if(view==='settings')render();abClose()}catch(e){toast('สำรองไม่สำเร็จ — '+String(e.message||e).slice(0,60))}};document.body.append(b)}
+ b.onclick=async()=>{try{const r=await bkWrite(true);b.remove();toast(r==='folder'?'สำรองข้อมูลวันนี้แล้ว':'ดาวน์โหลดไฟล์สำรองแล้ว');if(view==='settings')render();abClose(lsGet('bkClose','0')==='1')}catch(e){toast('สำรองไม่สำเร็จ — '+String(e.message||e).slice(0,60))}};document.body.append(b)}
 /* แอปมีฟังก์ชัน close() ของป๊อปอัปเอง ซึ่งทับ window.close ของเบราว์เซอร์ — ยืมตัวจริงจาก iframe */
 function winClose(){try{const f=document.createElement('iframe');f.style.display='none';document.body.appendChild(f);const nc=f.contentWindow.close;nc.call(window);f.remove()}catch(e){}}
-function abClose(){if(!AB)return;let n=5;const t=document.createElement('div');t.id='abBox';t.innerHTML=`<div class="ulk"><h2>สำรองข้อมูลวันนี้เรียบร้อย</h2><p>หน้าต่างจะปิดเองใน <b id="abN">${n}</b> วินาที</p><button type="button">ไม่ต้องปิด</button></div>`;
+function abClose(force){if(!AB&&!force)return;let n=5;const t=document.createElement('div');t.id='abBox';t.innerHTML=`<div class="ulk"><h2>สำรองข้อมูลวันนี้เรียบร้อย</h2><p>หน้าต่างจะปิดเองใน <b id="abN">${n}</b> วินาที</p><button type="button">ไม่ต้องปิด</button></div>`;
  const tm=setInterval(()=>{n--;const e=document.getElementById('abN');if(e)e.textContent=n;if(n<=0){clearInterval(tm);try{sessionStorage.removeItem('ab')}catch(e){}winClose();setTimeout(()=>{const b=document.getElementById('abBox');if(b)b.querySelector('p').textContent='ปิดหน้าต่างเองไม่ได้ — ปิดเองได้เลย'},700)}},1000);
  t.querySelector('button').onclick=()=>{clearInterval(tm);try{sessionStorage.removeItem('ab')}catch(e){}t.remove()};document.body.append(t)}
 async function autoBackup(){if(lsGet('bkAuto','0')!=='1'&&!AB)return;if(lsGet('bkLast','')===today())return abClose();await bkLoad();
- try{const r=await bkWrite(false);if(r==='need')bkBar();else{toast(r==='folder'?`สำรองข้อมูลวันนี้แล้ว (${bkDir.name})`:'ดาวน์โหลดไฟล์สำรองวันนี้แล้ว');if(view==='settings')render();abClose()}}catch(e){bkBar()}}
+ try{const r=await bkWrite(false);if(r==='need')bkBar();else{toast(r==='folder'?`สำรองข้อมูลวันนี้แล้ว (${bkDir.name})`:'ดาวน์โหลดไฟล์สำรองวันนี้แล้ว');if(view==='settings')render();abClose(lsGet('bkClose','0')==='1')}}catch(e){bkBar()}}
 bkLoad();
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let chartMode=lsGet('chartMode','sum'),chartLine=lsGet('chartLine','1')==='1';
@@ -1057,6 +1058,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.cu!==undefined){if(t.value==='__o')return askUnit({k:'c',id:t.dataset.cu});sdInit();const c=SD.counts.find(x=>x.id===t.dataset.cu);if(c)c.unit=t.value;sdRedraw();return}
  if(t.dataset.spu!==undefined){const i=num(t.dataset.spu);if(t.value==='__o')return askUnit({k:'sp',i});if(F.specials[i])F.specials[i].unit=t.value;render();return}
  if(t.id==='ncKind'){const l=$('#ncAutoL');if(l)l.style.display=t.value==='walk'?'none':'flex';return}
+ if(t.id==='bkClose'){lsSet('bkClose',t.checked?'1':'0');toast(t.checked?'สำรองเสร็จแล้วจะปิดแท็บเอง':'ไม่ปิดแท็บเอง');return}
  if(t.id==='bkAuto'){lsSet('bkAuto',t.checked?'1':'0');toast(t.checked?'เปิดสำรองอัตโนมัติบนเครื่องนี้แล้ว':'ปิดสำรองอัตโนมัติแล้ว');if(t.checked)autoBackup();return}
  if(t.dataset.non!==undefined){sdInit();const[g,n]=t.dataset.non.split('|'),w=SD.prices.find(x=>x.id===g),m=w&&w.names.find(x=>x.id===n);if(m)m.on=t.checked;const c=$('#sdDirty');if(c)c.innerHTML=sdDirty();return}
  if(t.dataset.con!==undefined||t.dataset.pon!==undefined){sdInit();const isC=t.dataset.con!==undefined,o=(isC?SD.counts:SD.prices).find(x=>x.id===(isC?t.dataset.con:t.dataset.pon));if(o)o.on=t.checked;const c=$('#sdDirty');if(c)c.innerHTML=sdDirty();return}
